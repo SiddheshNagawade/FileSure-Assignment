@@ -9,5 +9,6 @@ Each folder is a complete, working copy of the page at that point. Open its `ind
 | `2-animations` | 31 Dec 2026 | Results unfold one by one, counts go up, coloured parts appear left to right, rows open and close smoothly |
 | `3-file-uploads` | 31 Dec 2026 | Upload or drop Excel, CSV and text files. Finds the right column by itself |
 | `4-counts-first` | 31 Dec 2026 | The counts and the bar finish first, then the list unfolds |
+| `5-exports` | 31 Dec 2026 | Save as Excel, PDF or CSV, print, and copy |
 
 The same points are saved in Git with the tags `v1`, `v2` and so on. Git keeps the whole project history, so any version can be brought back.

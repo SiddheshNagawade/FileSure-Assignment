@@ -105,3 +105,22 @@ Tested with 20 sample files. A 10,000-row Excel file took about 0.6 seconds on t
 ## Order of the animation (31 December 2026)
 
 The user pointed out that counts still climbing while the finished rows were already visible looked fake. Now the counts and the bar finish first, and only then does the list unfold. This takes about 1.3 seconds for a short list.
+
+## Stage 3 build: exports (31 December 2026)
+
+| Choice | Reason |
+|---|---|
+| Excel, PDF, CSV, Print and Copy sit in one row above the list | Everything for taking results away is in one place |
+| The file holds what is on screen: with a filter on, only those results are saved, and the label says so | A person can send just the wrong numbers to a client |
+| Every file is built from the same table | They cannot disagree |
+| Excel has filters, a fixed heading row, coloured results, and a second sheet with the date and counts | Ready to sort and send |
+| All Excel cells are stored as text. In CSV and copied text, anything starting with = + - or @ gets a ' in front | Pasted text cannot run as a formula in Excel |
+| A corrected number is marked, with the number first entered beside it | Honest record |
+| PDF and print leave out three less useful columns | Paper is narrow |
+| PDF stops at 5,000 results and asks first. Excel holds all of them | A longer PDF is slow and nobody reads it |
+| The Excel and PDF tools load only when clicked | The page stays light |
+| Every file except CSV says that only the format was checked | Nobody should read "Valid" as "the company exists" |
+
+Known limit: the PDF shows Hindi and other non-Western letters as "?". No CIN or LLPIN contains them. Excel, CSV and print show them properly.
+
+Measured on the user's Mac: 10,000 results to Excel in about 1 second, 5,000 to PDF in about 2 seconds.

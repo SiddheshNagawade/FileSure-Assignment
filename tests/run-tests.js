@@ -102,7 +102,18 @@ same('title above the heading', pick([['Report'], [], ['Corporate Identity Numbe
 same('nothing found', pick([['Name'], ['Example Foods']]), ['', '', '']);
 same('column letters', [0, 25, 26, 701, 702].map(Files.letter), ['A', 'Z', 'AA', 'ZZ', 'AAA']);
 
-// 9. Huge input does not freeze the page.
+// 9. The table behind every saved file.
+const Exports = require('../js/exports.js');
+const saved = (raw, fix) => Exports.row({ repeatOf: '', ...Checker.check(raw, 2026), raw }, 'line 1', fix);
+const cells = raw => saved(raw).cells;
+same('saved row, company', cells('U72200TG2014PTC093412').slice(0, 9), ['Line 1', 'U72200TG2014PTC093412', 'Valid', '', 'Company', 'Unlisted', 'Telangana', '2014', 'Private limited company']);
+same('saved row, LLP', cells('AAA-1234').slice(4, 9), ['LLP', 'Not in an LLPIN', 'Not in an LLPIN', 'Not in an LLPIN', 'Limited liability partnership']);
+same('saved row, suggestion', cells('U72200TG2O14PTC093412')[9], 'U72200TG2014PTC093412');
+same('a corrected number keeps what was entered', saved('U72200TG2014PTC093412', { from: 'U72200TG2O14PTC093412' }).cells[10], 'U72200TG2O14PTC093412');
+same('copied text cannot run as a formula', Exports.text([saved('=1+1'), saved('+91')]).split('\n').slice(1).map(l => l.split('\t')[10]), ["'=1+1", "'+91"]);
+same('printed page shows code as plain text', /<img/.test(Exports.paper([saved('<img src=x>')], Exports.summary([saved('<img src=x>')], '<img src=y>', ''))), false);
+
+// 10. Huge input does not freeze the page.
 const start = Date.now();
 for (const junk of ['A1'.repeat(500000), ' '.repeat(200000) + 'x', '..."'.repeat(50000) + 'x', `${A}\n`.repeat(10000)]) {
   Checker.findNumbers(junk).forEach(f => Checker.check(f.raw, YEAR));

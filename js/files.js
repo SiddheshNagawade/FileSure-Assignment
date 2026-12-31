@@ -169,7 +169,7 @@ var Files = (function () {
     return { text: lines.join('\n'), places, empty, left, headings: from };
   }
 
-  return { read, findColumns, take, letter, FileProblem };
+  return { loadTool, read, findColumns, take, letter, FileProblem };
 })();
 
 if (typeof module === 'object') module.exports = Files;

@@ -124,6 +124,7 @@
 
   function drawList() {
     const list = results.filter(visible);
+    $('save-title').textContent = filter === 'all' ? `Save ${list.length === 1 ? 'this result' : `all ${number(list.length)} results`}` : `Save these ${number(list.length)} (${WORDS[filter].toLowerCase()})`;
     $('list').innerHTML = list.slice(0, shown).map(rowHtml).join('');
     const left = list.length - shown;
     $('more').hidden = left <= 0;
@@ -355,6 +356,53 @@
   }
   $('example').addEventListener('click', () => { closeFile(); setText(EXAMPLE); });
   $('clear').addEventListener('click', () => { closeFile(); setText(''); input.focus(); });
+
+  // ---------- Saving and printing ----------
+
+  // What you see is what you save: a filter also applies to the file.
+  function table() {
+    const list = results.filter(visible);
+    const rows = list.map(r => Exports.row(r, placeOf(r), fixNote(r)));
+    return [rows, Exports.summary(rows, book && book.name, filter === 'all' ? '' : WORDS[filter].toLowerCase())];
+  }
+
+  document.querySelector('.save').addEventListener('click', async e => {
+    const button = e.target.closest('[data-save]');
+    if (!button || button.disabled) return;
+    const kind = button.dataset.save;
+    const label = button.textContent;
+    const finish = text => {
+      button.textContent = text;
+      $('status').textContent = text;
+      setTimeout(() => { button.textContent = label; }, 1600);
+    };
+    if (kind === 'print') { print(); return; }
+    button.disabled = true;
+    button.textContent = 'Wait…';
+    await nextFrame();
+    try {
+      const [rows, head] = table();
+      if (kind === 'pdf' && rows.length > Exports.PDF_MAX &&
+        !confirm(`A PDF holds the first ${number(Exports.PDF_MAX)} of your ${number(rows.length)} results. Excel holds all of them. Make the PDF anyway?`)) { finish(label); return; }
+      if (kind === 'copy') await navigator.clipboard.writeText(Exports.text(rows));
+      if (kind === 'excel') Exports.download(await Exports.excel(rows, head), Exports.fileName('xlsx'));
+      if (kind === 'csv') Exports.download(Exports.csv(rows), Exports.fileName('csv'));
+      if (kind === 'pdf') Exports.download(await Exports.pdf(rows, head), Exports.fileName('pdf'));
+      finish(kind === 'copy' ? 'Copied' : 'Saved');
+    } catch (error) {
+      console.error(error);
+      finish('Failed');
+    } finally {
+      button.disabled = false;
+    }
+  });
+
+  // Also runs when someone prints from the browser's own menu.
+  addEventListener('beforeprint', () => {
+    document.body.classList.toggle('has-paper', results.length > 0);
+    if (results.length) $('paper').innerHTML = Exports.paper(...table());
+  });
+  addEventListener('afterprint', () => { $('paper').innerHTML = ''; });
 
   // ---------- Uploaded files ----------
 
