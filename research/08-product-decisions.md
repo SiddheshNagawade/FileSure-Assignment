@@ -71,3 +71,15 @@ Choices made while building:
 | Fonts load from Google | Simple. The pasted list is never sent. Can be self-hosted before going online |
 
 Tests: 228 checks pass, and 12,458 real CINs are all judged valid. In the browser, on the user's Mac, 10,000 lines took about 0.17 seconds. Testing also found and fixed a freeze on huge junk text.
+
+## Animation (31 December 2026)
+
+The user asked for results to unfold quickly instead of appearing at once, because seeing the work happen builds trust.
+- Rows unfold one after another, the icon lands last, the four counts go up, and the coloured parts appear from left to right. A short list takes about one second.
+- The results are real and ready before the movement starts. The page never says it is "researching" or "looking up" a company, because it only checks the format. A false claim would lose the trust this is meant to build.
+- Full movement plays on Check, paste, example and upload. While typing, only new rows move. After a fix, only that icon and the counts move.
+- People who switch movement off on their device see the results at once.
+
+## Versions (31 December 2026)
+
+The user asked for each step to be kept separately, so progress is visible and can be undone. Each stage is a working copy in `versions/` and a Git tag (`v1`, `v2`...). Use `node tools/save-version.js 3-file-uploads` to save the next one.

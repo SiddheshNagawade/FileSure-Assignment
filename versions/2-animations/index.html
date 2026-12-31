@@ -1,0 +1,55 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>CIN and LLPIN checker</title>
+<meta name="description" content="Paste a list of CINs and LLPINs. See what each number means and exactly what is wrong.">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='7' fill='%23A860B9'/%3E%3Cpath d='M9 16.5l5 5 9.5-11' stroke='%23fff' stroke-width='3.4' fill='none'/%3E%3C/svg%3E">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Geist:wght@400;500;600;700&family=Geist+Mono:wght@400;500;600&display=swap">
+<link rel="stylesheet" href="css/style.css">
+</head>
+<body>
+<header><div class="wrap"><span class="logo">CIN checker</span><span class="private">Runs in your browser. Your list is not uploaded.</span></div></header>
+
+<section class="hero"><div class="wrap">
+  <h1>Check any CIN or LLPIN, <em>line by line.</em></h1>
+  <p>Paste a list and see what each number means, and what is wrong.</p>
+  <form class="box" id="form">
+    <label class="sr" for="input">CINs and LLPINs, one per line</label>
+    <textarea id="input" spellcheck="false" autocomplete="off" autocapitalize="characters" placeholder="L17110MH1973PLC019786&#10;ADE-0199"></textarea>
+    <div class="foot">
+      <span id="found">One number per line</span>
+      <div><button type="button" class="btn alt" id="example">Try an example</button><button type="button" class="btn alt" id="clear" hidden>Clear</button><button class="btn">Check</button></div>
+    </div>
+  </form>
+</div></section>
+
+<main><div class="wrap">
+  <noscript><p>This page needs JavaScript to check numbers. Please turn it on in your browser.</p></noscript>
+
+  <section id="empty" class="empty">
+    <div><b>CIN</b><p>The 21-character number of a company. It shows listing, state, year and company type.</p></div>
+    <div><b>LLPIN</b><p>The 7-character number of a limited liability partnership. It does not show state or year.</p></div>
+  </section>
+
+  <section id="results" aria-label="Results" hidden>
+    <div id="summary">
+      <div class="sum" id="filters" role="group" aria-label="Show results by kind"></div>
+      <div class="bar" id="bar" aria-hidden="true"></div>
+      <div class="hint"><span>Open a row to see what each part means.</span><button class="link" id="all"></button></div>
+    </div>
+    <div id="list"></div>
+    <button class="btn alt more-rows" id="more" hidden></button>
+    <p class="end">We check the format. This does not confirm that a company exists or is active.</p>
+  </section>
+  <p class="sr" id="status" role="status"></p>
+</div></main>
+
+<script src="js/lists.js"></script>
+<script src="js/checker.js"></script>
+<script src="js/motion.js"></script>
+<script src="js/page.js"></script>
+</body>
+</html>

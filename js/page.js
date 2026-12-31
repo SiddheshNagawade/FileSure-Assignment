@@ -16,6 +16,7 @@
 
   // Everything the page remembers.
   let results = [];
+  let counts = [];          // The four numbers at the top, with their old and new values.
   let filter = 'all';
   let shown = PAGE_SIZE;
   let open = new Set();     // Rows that are open.
@@ -29,7 +30,9 @@
 
   // ---------- Checking ----------
 
-  function run() {
+  // `show` says how the results arrive: 'all' unfolds the whole list, 'new' only the
+  // rows that were not there before, and nothing means no movement.
+  function run(show) {
     const before = results.length;
     const seen = new Map();
     results = Checker.findNumbers(input.value).map((place, i) => {
@@ -50,14 +53,28 @@
     }
     if (filter !== 'all' && !results.some(visible)) filter = 'all';
     draw();
+    if (show === 'all') arrive(rowEls());
+    else if (show === 'new') arrive(rowEls().filter(el => +el.dataset.row >= before));
   }
 
   // Very long lists take a moment. Say so, let the screen update, then start.
-  function start(then) {
-    if (input.value.length < 400000) { run(); if (then) then(); return; }
+  function start(show, then) {
+    if (input.value.length < 400000) { run(show); if (then) then(); return; }
     $('found').textContent = 'Checking your list…';
     $('status').textContent = 'Checking your list';
-    setTimeout(() => { run(); if (then) then(); }, 30);
+    setTimeout(() => { run(show); if (then) then(); }, 30);
+  }
+
+  const rowEls = () => [...$('list').children];
+
+  function arrive(rows) {
+    if (!rows.length) return;
+    Motion.rows(rows);
+    if (rows.length === rowEls().length) {
+      counts.forEach(c => { c.from = 0; });
+      Motion.growBar($('bar'));
+    }
+    Motion.countUp(counts, number, Motion.listTime(rows.length));
   }
 
   const visible = r => filter === 'all' || r.status === filter || kept.has(r.i);
@@ -72,13 +89,15 @@
     $('clear').hidden = !input.value;
     $('found').className = '';
     $('found').textContent = any ? `${number(results.length)} number${results.length === 1 ? '' : 's'}` : 'One number per line';
-    if (!any) { $('list').innerHTML = ''; $('status').textContent = ''; return; }
+    if (!any) { counts = []; $('list').innerHTML = ''; $('status').textContent = ''; return; }
 
     const total = { all: results.length, ok: 0, odd: 0, bad: 0 };
     results.forEach(r => total[r.status]++);
+    const old = Object.fromEntries(counts.map(c => [c.key, c.to]));
     $('summary').hidden = results.length === 1;
     $('filters').innerHTML = Object.keys(WORDS).map(k =>
       `<button data-filter="${k}" aria-pressed="${k === filter}"${total[k] ? '' : ' disabled'}><strong>${number(total[k])}</strong><span>${WORDS[k]}</span>${ICONS[k]}</button>`).join('');
+    counts = Object.keys(WORDS).map(k => ({ key: k, el: $('filters').querySelector(`[data-filter="${k}"] strong`), from: old[k] || 0, to: total[k] }));
     // On a phone the icon moves next to its word.
     if (phone.matches) $('filters').querySelectorAll('svg').forEach(s => s.previousSibling.prepend(s));
     $('bar').innerHTML = Object.keys(COLOURS).filter(k => total[k]).map(k => `<i style="flex:${total[k]};background:${COLOURS[k]}"></i>`).join('');
@@ -92,7 +111,21 @@
     const left = list.length - shown;
     $('more').hidden = left <= 0;
     $('more').textContent = `Show more (${number(left)} left)`;
-    $('all').textContent = list.slice(0, shown).every(r => open.has(r.i)) ? 'Close all' : 'Open all';
+    labelAll();
+  }
+
+  function labelAll() {
+    $('all').textContent = results.filter(visible).slice(0, shown).every(r => open.has(r.i)) ? 'Close all' : 'Open all';
+  }
+
+  // Draws one row again and leaves the others alone.
+  function redrawRow(r) {
+    const old = document.querySelector(`[data-row="${r.i}"]`);
+    if (!old) return null;
+    const hadFocus = old.contains(document.activeElement);
+    old.outerHTML = rowHtml(r);
+    if (hadFocus) focusRow(r.i, '.head');
+    return document.querySelector(`[data-row="${r.i}"]`);
   }
 
   function rowHtml(r) {
@@ -184,6 +217,8 @@
     kept.add(r.i);
     open.add(r.i);
     run();
+    Motion.countUp(counts, number, 400);
+    Motion.pop(document.querySelector(`[data-row="${r.i}"] .head > svg`));
   }
 
   function focusRow(i, what) {
@@ -198,9 +233,16 @@
     if (!button) return;
     const r = results[button.closest('.row').dataset.row];
     if (button.classList.contains('head')) {
-      open.has(r.i) ? open.delete(r.i) : open.add(r.i);
-      drawList();
-      focusRow(r.i, '.head');
+      const row = button.closest('.row');
+      if (open.has(r.i)) {
+        open.delete(r.i);
+        button.setAttribute('aria-expanded', 'false');
+        Motion.closeRow(row, () => { if (!open.has(r.i) && results[r.i] === r) redrawRow(r); });
+      } else {
+        open.add(r.i);
+        Motion.openRow(redrawRow(r));
+      }
+      labelAll();
     } else if (button.dataset.fix) {
       if (input.value.slice(r.start, r.end) !== r.raw) { run(); return; } // The box changed a moment ago.
       const f = r.fixes[button.dataset.fix];
@@ -230,6 +272,7 @@
     kept.clear();
     shown = PAGE_SIZE;
     draw();
+    Motion.rows(rowEls());
     $('filters').querySelector(`[data-filter="${filter}"]`).focus({ preventScroll: true });
   });
 
@@ -238,6 +281,7 @@
     const close = list.every(r => open.has(r.i));
     list.forEach(r => (close ? open.delete(r.i) : open.add(r.i)));
     drawList();
+    if (!close) rowEls().slice(0, 12).forEach(Motion.openRow);
   });
 
   // Adds rows without redrawing the ones already there.
@@ -245,6 +289,7 @@
     const next = results.filter(visible).slice(shown, shown + PAGE_SIZE);
     shown += PAGE_SIZE;
     $('list').insertAdjacentHTML('beforeend', next.map(rowHtml).join(''));
+    Motion.rows(rowEls().slice(-next.length));
     const left = results.filter(visible).length - shown;
     $('more').hidden = left <= 0;
     $('more').textContent = `Show more (${number(left)} left)`;
@@ -253,16 +298,20 @@
 
   // Waits for a short pause in typing before checking.
   let timer;
+  let pasted = false;
+  input.addEventListener('paste', () => { pasted = true; });
   input.addEventListener('input', () => {
     clearTimeout(timer);
     kept.clear();
-    timer = setTimeout(() => start(), 200);
+    const show = pasted ? 'all' : 'new';
+    timer = setTimeout(() => start(show), pasted ? 30 : 200);
+    pasted = false;
   });
 
   $('form').addEventListener('submit', e => {
     e.preventDefault();
     clearTimeout(timer);
-    start(() => {
+    start('all', () => {
       if (results.length) { $('results').scrollIntoView({ behavior: 'smooth', block: 'start' }); return; }
       $('found').textContent = 'Paste at least one number first';
       $('found').className = 'ask';
@@ -276,7 +325,7 @@
     results = [];
     fixed.clear();
     kept.clear();
-    run();
+    run('all');
   }
   $('example').addEventListener('click', () => setText(EXAMPLE));
   $('clear').addEventListener('click', () => { setText(''); input.focus(); });

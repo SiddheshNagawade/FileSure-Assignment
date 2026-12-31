@@ -16,13 +16,15 @@ Take-home project for FileSure. Build a web page where someone pastes CINs and L
 | Stages, users and tool choices | `research/09-build-plan.md` |
 | Colours, font and look | `design/style-guide.md` |
 | The page | `index.html`, `css/style.css`, `js/page.js` |
+| Movement on the page | `js/motion.js` |
+| Earlier versions, and how to save one | `versions/README.md` |
 | The checking rules in code | `js/checker.js` |
 | Tests, run with `node tests/run-tests.js` | `tests/run-tests.js` |
 | Local preview settings | `.claude/launch.json` |
 | Lists for the code to use | `research/data/*.json` |
 
 ## Rules
-- Keep every project file in this folder, in the right subfolder. No loose or duplicate files. Update this map when a file is added.
+- Keep every project file in this folder, in the right subfolder. No loose or duplicate files, except the saved copies in `versions/`, which must not be edited. Update this map when a file is added.
 - Code lists live in `research/data/*.json`. If a list changes, run `node tools/make-lists.js` to rebuild `js/lists.js` (never edit that file by hand), and change the matching document too.
 - Explain things to the user in plain, simple words.
 - FileSure wants the real exported AI chats in `ai-chats/`. Never write or tidy up a chat log by hand.
