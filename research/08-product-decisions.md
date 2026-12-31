@@ -180,3 +180,12 @@ The user asked that someone opening the project for the first time should unders
 | The chat is exported by a small program | It copies every message word for word. The raw history also holds printed command results and private details, so those are left out, and the top of the file says so |
 
 All 628 rule checks and 96 browser checks passed after the split.
+
+## Online, and the solutions page (31 December 2026)
+
+The user put the page online with Vercel, and asked how a visitor with only that one link would find the solutions page.
+
+| Choice | Reason |
+|---|---|
+| A link at the bottom of the main page, and a link back | The page already existed online, but nothing led to it |
+| It stays a separate page | It is long. Most visitors only want to check a list |

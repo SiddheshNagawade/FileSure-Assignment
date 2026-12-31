@@ -32,6 +32,6 @@ One page serves everyone. Do not ask visitors who they are.
 | Read CSV | PapaParse | 6 KB | Own code, which breaks on commas inside quotes |
 | Write Excel | write-excel-file | 20 KB | ExcelJS, 250 KB |
 | Write PDF | jsPDF with autotable | 139 KB | pdfmake, 311 KB |
-| Hosting | GitHub Pages | free | A server |
+| Hosting | Vercel, chosen by the user (first plan: GitHub Pages) | free | A server |
 
 Each file tool loads only when its button is used, from our own site and not from another company's.

@@ -2,7 +2,7 @@
 
 Paste a list of CINs and LLPINs, one per line, or upload a file. For each number the page says whether the format is valid, what each part means, and exactly what is wrong.
 
-**Try it:** https://siddheshnagawade.github.io/FileSure-Assignment/
+**Try it:** https://filesure-assignment-alpha.vercel.app/
 No sign-in. The list never leaves your browser.
 
 ![The page on a laptop and on a phone](design/page.png)
@@ -82,12 +82,12 @@ There is no server and nothing to build. The rules know nothing about the page, 
 | No lookup of real companies | That needs a server or a paid service, and the list would leave the computer |
 
 All decisions: [`research/08-product-decisions.md`](research/08-product-decisions.md).
-425 things that can go wrong, and what the page does: [`research/10-problem-list.md`](research/10-problem-list.md).
+425 things that can go wrong, and what the page does: [see them live](https://filesure-assignment-alpha.vercel.app/research/11-solutions.html), or as a list in [`research/10-problem-list.md`](research/10-problem-list.md).
 
 ## Run and test
 Open `index.html` in a browser. That is all. For the tests you need Node 22, and Chrome for the second one.
 
 ```bash
 node tests/run-tests.js       # 628 checks of the rules
-node tests/browser-tests.js   # 96 checks in a real browser: files, downloads, keyboard, small screens
+node tests/browser-tests.js   # 98 checks in a real browser: files, downloads, keyboard, small screens
 ```

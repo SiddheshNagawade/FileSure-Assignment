@@ -20,7 +20,7 @@ Checked against the brief on 31 December 2026. **Send by Friday 1 January 2027, 
 ## What to send
 | Asked for | State | Who |
 |---|---|---|
-| 1. Live link that opens for anyone | **To do:** switch on GitHub Pages | User, then test it |
+| 1. Live link that opens for anyone | Done: https://filesure-assignment-alpha.vercel.app/ | |
 | 2. Public GitHub repository with all code | Done | |
 | 3. Full AI chats as Markdown in `ai-chats/` | This Claude Code chat is exported. **Export again at the very end** | AI |
 | 3. Any chat in another app about this task | **To do, only if there is one:** share link and Markdown export | User |

@@ -229,6 +229,10 @@ const groups = {
 
   async access() {
     const p = await openPage({ height: 1400 });
+    // The page that shows every problem opens from the bottom of the main page, and leads back.
+    const s = await openPage({ url: await p.run(`return q('footer a').href`), width: 390, height: 844 });
+    is('solutions page opens, fits a phone and leads back', await s.run(`return [all('.item').length>400,document.documentElement.scrollWidth<=innerWidth,q('.back').href===location.origin+'/index.html']`), [true, true, true]);
+    await s.close();
     // Everything by keyboard: type, reach a row, open it, fix it, undo it.
     await p.run(`q('#input').focus()`);
     await p.cdp('Input.insertText', { text: `${WRONG}\n${A}\nL17110NH1973PLC019786` });
