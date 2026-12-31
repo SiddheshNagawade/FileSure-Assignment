@@ -2,7 +2,7 @@
 
 Take-home project for FileSure. Build a web page where someone pastes CINs and LLPINs, one per line, and sees what each one means. Due **Friday 1 January 2027, 11:59 pm India time**.
 
-**Stage (31 Dec 2026):** all four stages are built and tested: paste, uploads, exports, extras. Version 7 closes every open problem except a try on a real phone. Next: the user switches on GitHub Pages, tries the page on a phone, exports the AI chats and records the video. Code goes to github.com/SiddheshNagawade/FileSure-Assignment. The page itself is not online yet.
+**Stage (31 Dec 2026):** all four stages are built and tested: paste, uploads, exports, extras. Version 8 splits the large page file and adds the README, chat export and checklist. Next: the user switches on GitHub Pages, tries the page on a phone, exports the AI chats and records the video. Code goes to github.com/SiddheshNagawade/FileSure-Assignment. The page itself is not online yet.
 
 ## Read only what the task needs
 | Need | File |
@@ -16,9 +16,12 @@ Take-home project for FileSure. Build a web page where someone pastes CINs and L
 | Drawing one result row, shared by both pages | `js/rows.js` |
 | Sources, and what is still uncertain | `research/07-sources-and-confidence.md` |
 | What the user has decided, and what is still open | `research/08-product-decisions.md` |
+| What is done and what is left to send | `research/12-submission-checklist.md` |
 | Stages, users and tool choices | `research/09-build-plan.md` |
 | Colours, font and look | `design/style-guide.md` |
+| Front page for GitHub visitors, how the parts connect | `README.md` |
 | The page | `index.html`, `css/style.css`, `js/page.js` |
+| Upload card, save buttons, list kept after a refresh | `js/upload.js`, `js/save.js`, `js/memory.js` |
 | Reading uploaded files | `js/files.js`, with outside tools in `lib/` |
 | Saving as Excel, PDF, CSV, print, copy | `js/exports.js`, with outside tools in `lib/` |
 | Sample files, made by `tests/make-files.js` | `tests/files/` |
@@ -34,5 +37,5 @@ Take-home project for FileSure. Build a web page where someone pastes CINs and L
 - Keep every project file in this folder, in the right subfolder. No loose or duplicate files, except the saved copies in `versions/`, which must not be edited. Update this map when a file is added.
 - Code lists live in `research/data/*.json`. If a list changes, run `node tools/make-lists.js` to rebuild `js/lists.js` (never edit that file by hand), and change the matching document too.
 - Explain things to the user in plain, simple words.
-- FileSure wants the real exported AI chats in `ai-chats/`. Never write or tidy up a chat log by hand.
+- FileSure wants the real exported AI chats in `ai-chats/`. Run `node tools/export-chat.js` as the last step before each upload. Never write or tidy up a chat log by hand.
 - Do not write a script for the video. FileSure rejects read-out scripts.

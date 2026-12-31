@@ -18,6 +18,8 @@ var Rows = (function () {
   const safe = s => String(s).replace(/[&<>"']/g, c => `&#${c.charCodeAt(0)};`);
   const short = s => (s.length > 80 ? s.slice(0, 80) + '…' : s);
   const number = n => n.toLocaleString('en-IN');
+  const plural = (n, one, many) => `${number(n)} ${n === 1 ? one : many}`;
+  const amount = n => plural(n, 'number', 'numbers');
 
   // ---------- Checking ----------
 
@@ -116,5 +118,5 @@ var Rows = (function () {
       `<li><span>${safe(s.place[0].toUpperCase() + s.place.slice(1))}: ${safe(short(s.name || s.text))}${s.name ? ` (${safe(short(s.text))})` : ''}, ${s.why}</span></li>`).join('')}</ul></details>`;
   }
 
-  return { WORDS, COLOURS, ICONS, safe, short, number, html, skipped };
+  return { WORDS, COLOURS, ICONS, safe, short, number, plural, amount, html, skipped };
 })();

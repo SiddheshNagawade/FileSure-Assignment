@@ -31,14 +31,14 @@ They also look at what the page shows when the input is **empty, wrong or very l
 ## What to send
 1. **Live link.** Opens for anyone, no sign-in.
 2. **Public GitHub repository** with all the code.
-3. **Full AI chats**, unedited, as Markdown files in a folder named `ai-chats`. Every chat counts, including this research one. Use an export, never a rewrite by the AI. Check that your own messages show in full.
+3. **Full AI chats**, unedited, as Markdown files in a folder named `ai-chats`. Every chat counts, including this research one. Use an export, never a rewrite by the AI. Claude.ai and ChatGPT chats also need a share link. Claude Code only needs the export. Check that your own messages show in full.
 4. **Video**, about 5 minutes, 10 at most. Screen shared, camera on, not read from a script.
 
 Without the chats and the video, the project is not reviewed.
 
 ## What the video should cover
 - What you built, by using the page
-- One example traced from input to result
+- One example traced from input to result, what could go wrong, and how you would check it
 - Decisions made, and what you decided against
 - How you steered the AI, one real thing it got wrong, and how you fixed it
 

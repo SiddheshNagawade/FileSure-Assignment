@@ -167,3 +167,16 @@ The user asked why some problems were still marked "not built" or "not tested". 
 **Tested** with `tests/browser-tests.js` in real Chrome: files, saving, keyboard, screen reader names, zoom to 400%, widths from 320 to 1,024, no internet, a slowed computer and 2,00,000 numbers. The Excel download was opened in Microsoft Excel and Apple Numbers, and the page was opened in Safari.
 
 **Not tested:** a real phone, the browser inside WhatsApp, Google Sheets, and a blind person using the page.
+
+## Version 8: easier to understand for a newcomer (31 December 2026)
+
+The user asked that someone opening the project for the first time should understand it.
+
+| Choice | Reason |
+|---|---|
+| `page.js` (800 lines) became `page.js`, `upload.js`, `save.js` and `memory.js` | One job per file. The helpers get a short list of functions from the page and nothing else |
+| Folders stay as they were | Each already has one purpose. Moving them would break links for no gain |
+| `README.md` has a picture, a diagram, and one number followed from start to end | It answers the first questions without opening the code |
+| The chat is exported by a small program | It copies every message word for word. The raw history also holds printed command results and private details, so those are left out, and the top of the file says so |
+
+All 628 rule checks and 96 browser checks passed after the split.

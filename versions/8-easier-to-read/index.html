@@ -1,0 +1,85 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>CIN and LLPIN checker</title>
+<meta name="description" content="Paste a list of CINs and LLPINs. See what each number means and exactly what is wrong.">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='7' fill='%23A860B9'/%3E%3Cpath d='M9 16.5l5 5 9.5-11' stroke='%23fff' stroke-width='3.4' fill='none'/%3E%3C/svg%3E">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<!-- The font loads on the side. If an office blocks Google, the page still opens at once. -->
+<link rel="stylesheet" media="print" onload="this.media='all'" href="https://fonts.googleapis.com/css2?family=Geist:wght@400;500;600;700&family=Geist+Mono:wght@400;500;600&display=swap">
+<link rel="stylesheet" href="css/style.css">
+</head>
+<body>
+<header><div class="wrap"><span class="logo">CIN checker</span><span class="private">Runs in your browser. Your list is not uploaded.</span></div></header>
+
+<section class="hero"><div class="wrap">
+  <h1>Check any CIN or LLPIN, <em>line by line.</em></h1>
+  <p>Paste a list or upload a file. See what each number means, and what is wrong.</p>
+  <form class="box" id="form">
+    <label class="sr" for="input">CINs and LLPINs, one per line</label>
+    <textarea id="input" spellcheck="false" autocomplete="off" autocorrect="off" translate="no" autocapitalize="characters" placeholder="L17110MH1973PLC019786&#10;ADE-0199"></textarea>
+    <div class="foot">
+      <span id="found">One number per line</span>
+      <div><button type="button" class="btn alt" id="example">Example</button><button type="button" class="btn alt" id="clear" hidden>Clear</button><button type="button" class="btn alt" id="upload">Upload file</button><button class="btn">Check</button></div>
+    </div>
+    <input type="file" id="picker" accept=".docx,.xlsx,.xlsm,.xls,.xlsb,.ods,.csv,.tsv,.txt" hidden>
+    <p class="drop" aria-hidden="true">Drop your Excel, CSV, Word or text file here</p>
+  </form>
+</div></section>
+
+<main><div class="wrap">
+  <noscript><p>This page needs JavaScript to check numbers. Please turn it on in your browser.</p></noscript>
+
+  <p id="old" hidden>This browser is too old for this page. Please update it, or open the page in Chrome, Edge, Firefox or Safari.</p>
+
+  <section id="file" class="file" aria-label="Your file" hidden></section>
+
+  <section id="empty" class="empty">
+    <div><b>CIN</b><p>The 21-character number of a company. It shows listing, state, year and company type.</p></div>
+    <div><b>LLPIN</b><p>The 7-character number of a limited liability partnership. It does not show state or year.</p></div>
+  </section>
+
+  <section id="results" aria-label="Results" hidden>
+    <div id="summary">
+      <div class="sum" id="filters" role="group" aria-label="Show results by kind"></div>
+      <div class="bar" id="bar" aria-hidden="true"></div>
+      <div class="hint after"><span>Open a row to see what each part means.</span><input type="search" id="search" placeholder="Search a name, number or state" aria-label="Search your list" autocomplete="off" spellcheck="false" hidden><button class="link" id="all"></button></div>
+    </div>
+    <div id="fixall" class="note after" hidden></div>
+    <div class="save after" id="save" role="group" aria-labelledby="save-title"><span id="save-title"></span><div>
+      <button class="btn alt" data-save="excel">Excel</button><button class="btn alt" data-save="pdf">PDF</button><button class="btn alt" data-save="csv">CSV</button><button class="btn alt" data-save="print">Print</button><button class="btn alt" data-save="copy">Copy</button><button class="btn alt" data-save="link">Link</button></div></div>
+    <p id="save-note" role="status" hidden></p>
+    <div id="skipped" class="after"></div>
+    <div id="list"></div>
+    <button class="btn alt more-rows after" id="more" hidden></button>
+    <div class="end after">
+      <p>We check the format. This does not confirm that a company exists or is active. To confirm that, open <a href="https://www.mca.gov.in/" target="_blank" rel="noopener">mca.gov.in</a>, then MCA Services, then Master Data. It may ask you to sign in.</p>
+      <details class="how"><summary>What do these results mean?</summary><ul>
+        <li><b>Valid</b><span>Every part follows the rules.</span></li>
+        <li><b>Unusual</b><span>The format is right, but something is rare. It is not a sign of fraud. Compare it with the document.</span></li>
+        <li><b>Not valid</b><span>A part breaks the rules. This is nearly always a typing mistake, not a fake company.</span></li>
+        <li><b>State</b><span>Where the company was registered when it got this number. Its office may be elsewhere today.</span></li>
+        <li><b>Industry code</b><span>The business at that time. We do not name it, because it is often out of date.</span></li>
+        <li><b>Old numbers</b><span>A CIN can change, for example when a company moves to another state or joins the stock exchange. The old one still looks valid.</span></li>
+      </ul></details>
+    </div>
+  </section>
+  <p class="sr" id="status" role="status"></p>
+</div></main>
+<div id="paper" aria-hidden="true"></div>
+
+<script src="js/lists.js"></script>
+<script src="js/checker.js"></script>
+<script src="js/files.js"></script>
+<script src="js/exports.js"></script>
+<script src="js/rows.js"></script>
+<script src="js/motion.js"></script>
+<script src="js/upload.js"></script>
+<script src="js/save.js"></script>
+<script src="js/memory.js"></script>
+<script src="js/page.js"></script>
+<script>if (!window.pageReady) document.getElementById('old').hidden = false;</script>
+</body>
+</html>
