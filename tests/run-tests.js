@@ -57,7 +57,7 @@ same('state UK has two answers', fixes('U72200UK2014PTC093412'), ['U72200UR2014P
 same('LLPIN', fixes('AAA-12B4'), ['AAA-1284']);
 same('LLPIN with zero', fixes('0AA-1234').length <= 1, true);
 same('foreign letter', fixes('L17110МH1973PLC019786'), [A]);
-same('slashes', fixes('L/17110/MH/1973/PLC/019786'), [A]);
+same('slashes are removed', Checker.check('L/17110/MH/1973/PLC/019786', YEAR).number, A);
 same('no guess for a missing digit', fixes('L17110MH1973PLC01978'), []);
 same('no guess if the result is still wrong', fixes('L17110MH1O73PLC019786'), []);
 same('no fix for a good number', fixes(A), []);
@@ -104,16 +104,45 @@ same('column letters', [0, 25, 26, 701, 702].map(Files.letter), ['A', 'Z', 'AA',
 
 // 9. The table behind every saved file.
 const Exports = require('../js/exports.js');
-const saved = (raw, fix) => Exports.row({ repeatOf: '', ...Checker.check(raw, 2026), raw }, 'line 1', fix);
+const saved = (raw, fix, name = '') => Exports.row({ ...Checker.check(raw, 2026), raw, fix, name, place: 'line 1' });
 const cells = raw => saved(raw).cells;
-same('saved row, company', cells('U72200TG2014PTC093412').slice(0, 9), ['Line 1', 'U72200TG2014PTC093412', 'Valid', '', 'Company', 'Unlisted', 'Telangana', '2014', 'Private limited company']);
-same('saved row, LLP', cells('AAA-1234').slice(4, 9), ['LLP', 'Not in an LLPIN', 'Not in an LLPIN', 'Not in an LLPIN', 'Limited liability partnership']);
-same('saved row, suggestion', cells('U72200TG2O14PTC093412')[9], 'U72200TG2014PTC093412');
-same('a corrected number keeps what was entered', saved('U72200TG2014PTC093412', { from: 'U72200TG2O14PTC093412' }).cells[10], 'U72200TG2O14PTC093412');
-same('copied text cannot run as a formula', Exports.text([saved('=1+1'), saved('+91')]).split('\n').slice(1).map(l => l.split('\t')[10]), ["'=1+1", "'+91"]);
+same('saved row, company', cells('U72200TG2014PTC093412').slice(0, 10), ['Line 1', '', 'U72200TG2014PTC093412', 'Valid', '', 'Company', 'Unlisted', 'Telangana', '2014', 'Private limited company']);
+same('saved row, LLP', cells('AAA-1234').slice(5, 10), ['LLP', 'Not in an LLPIN', 'Not in an LLPIN', 'Not in an LLPIN', 'Limited liability partnership']);
+same('saved row, suggestion', cells('U72200TG2O14PTC093412')[10], 'U72200TG2014PTC093412');
+same('a corrected number keeps what was entered', saved('U72200TG2014PTC093412', { from: 'U72200TG2O14PTC093412' }).cells[11], 'U72200TG2O14PTC093412');
+same('copied text cannot run as a formula', Exports.text([saved('=1+1'), saved('+91')]).split('\n').slice(1).map(l => l.split('\t')[11]), ["'=1+1", "'+91"]);
 same('printed page shows code as plain text', /<img/.test(Exports.paper([saved('<img src=x>')], Exports.summary([saved('<img src=x>')], '<img src=y>', ''))), false);
 
-// 10. Huge input does not freeze the page.
+// 10. Every problem on the long list still gives the result we want.
+const problems = require('./problems.js');
+for (const [group, cases] of problems.pasted) {
+  for (const [what, input, want, more = {}] of cases) {
+    const rs = Checker.checkAll(input, YEAR).results;
+    same(`${group}: ${what}`, rs.map(r => r.status).join(' ') || 'none', want.replace('?', ''));
+    if (more.fix) same(`${group}: ${what}, correction`, rs.some(r => r.fixes.some(f => f.number === more.fix)), true);
+  }
+}
+for (const [what, rows, want] of problems.tables) same(`Table: ${what}`, numbers(pick(rows)[1]), want);
+
+// 11. Fix all may only use corrections we are sure of.
+const sure = raw => Checker.check(raw, YEAR).fixes.map(f => f.sure);
+same('a look-alike is sure', sure('U72200TG2O14PTC093412'), [true]);
+same('two answers are never sure', sure('U72200UK2014PTC093412'), [false, false]);
+same('a dropped zero is not sure', sure('L17110MH1973PLC19786'), [false]);
+same('a removed letter is not sure', sure('L17110MH1973PLCC019786'), [false]);
+
+// 12. Whole lists.
+const list = Checker.checkAll(`CIN\n${A}\nNA\n${A}\nU17110MH1973PLC019786`, YEAR);
+same('repeats are found', list.results.map(r => r.sameAs), [undefined, 0, undefined]);
+same('the same company twice is found', list.results.map(r => r.twinOf), [undefined, undefined, 0]);
+same('skipped lines are kept apart', list.skipped.map(s => [s.line, s.why]), [[1, 'a heading'], [3, 'no number given']]);
+const broken = 'x\nL17110MH1973\nPLC019786\ny';
+same('a broken number points at both lines', Checker.findNumbers(broken).map(f => broken.slice(f.start, f.end)), ['x', 'L17110MH1973\nPLC019786', 'y']);
+const nameIn = rows => { const { columns, use } = Files.findColumns(rows); return Files.nameColumn(columns, use); };
+same('name column', [nameIn([['Company Type', 'Company Name', 'CIN'], ['x', 'y', A]]), nameIn([['Client', 'CIN'], ['x', A]]), nameIn([['City', 'CIN'], ['x', A]])], [1, 0, -1]);
+same('the name is saved', saved(A, null, 'Example Ltd').cells[1], 'Example Ltd');
+
+// 13. Huge input does not freeze the page.
 const start = Date.now();
 for (const junk of ['A1'.repeat(500000), ' '.repeat(200000) + 'x', '..."'.repeat(50000) + 'x', `${A}\n`.repeat(10000)]) {
   Checker.findNumbers(junk).forEach(f => Checker.check(f.raw, YEAR));

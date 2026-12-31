@@ -3,19 +3,15 @@
   const $ = id => document.getElementById(id);
   const input = $('input');
   const PAGE_SIZE = 50; // Rows drawn at a time, so long lists stay smooth.
-  const WORDS = { all: 'All', ok: 'Valid', odd: 'Unusual', bad: 'Not valid' };
-  const COLOURS = { ok: '#15803D', odd: '#E07000', bad: '#B3261E' };
-  const ICONS = {
-    all: '',
-    ok: '<svg viewBox="0 0 16 16" aria-hidden="true"><circle cx="8" cy="8" r="8" fill="#15803D"/><path d="M4.6 8.3l2.3 2.3 4.5-4.9" stroke="#fff" stroke-width="1.7" fill="none"/></svg>',
-    odd: '<svg viewBox="0 0 16 16" aria-hidden="true"><path d="M8 .8l7.6 14H.4z" fill="#E07000"/><path d="M8 5.6v4.2M8 11.4v1.5" stroke="#fff" stroke-width="1.6"/></svg>',
-    bad: '<svg viewBox="0 0 16 16" aria-hidden="true"><path d="M4.7 0h6.6L16 4.7v6.6L11.3 16H4.7L0 11.3V4.7z" fill="#B3261E"/><path d="M5.2 5.2l5.6 5.6M10.8 5.2l-5.6 5.6" stroke="#fff" stroke-width="1.7"/></svg>',
-  };
+  const { WORDS, COLOURS, ICONS, safe, short, number } = Rows;
   const EXAMPLE = ['L17110MH1973PLC019786', 'U72200TG2O14PTC093412', 'U72900KA1995OPC018250', 'ade 0199',
     'L74899DL1993GOI054155', 'L17110MH1973PLC01978', 'U63120WR2026PTC295499'].join('\n');
 
   // Everything the page remembers.
   let results = [];
+  let skipped = [];         // Lines without a number, such as headings and "NA".
+  let batch = [];           // Rows corrected together with "Fix all", so that can be undone.
+  let cleared = '';         // The list before Clear was pressed.
   let counts = [];          // The four numbers at the top, with their old and new values.
   let filter = 'all';
   let shown = PAGE_SIZE;
@@ -26,26 +22,21 @@
   let kept = new Set();     // Rows just fixed. They stay in view even if the filter no longer fits.
   const fixed = new Map();  // Row to { from, to, change }, so a fix can be undone.
 
-  // Pasted text goes into the page, so it must never be treated as code.
-  const safe = s => String(s).replace(/[&<>"']/g, c => `&#${c.charCodeAt(0)};`);
-  const short = s => (s.length > 80 ? s.slice(0, 80) + '…' : s);
-  const number = n => n.toLocaleString('en-IN');
-
-  // ---------- Checking ----------
-
   // `show` says how the results arrive: 'all' unfolds the whole list, 'new' only the
   // rows that were not there before, and nothing means no movement.
   function run(show) {
     const before = results.length;
-    const seen = new Map();
-    results = Checker.findNumbers(input.value).map((place, i) => {
-      const r = { ...Checker.check(place.raw), ...place, i };
-      if (r.status !== 'bad') {
-        if (seen.has(r.number)) r.repeatOf = seen.get(r.number);
-        else seen.set(r.number, placeOf(r));
-      }
-      return r;
+    const all = Checker.checkAll(input.value);
+    if (before && all.results.length !== before) batch = [];
+    results = all.results;
+    results.forEach(r => {
+      r.place = placeOf(r);
+      r.name = nameOf(r);
+      r.fix = fixNote(r);
+      if (r.sameAs !== undefined) r.same = results[r.sameAs].place;
+      if (r.twinOf !== undefined) r.twin = results[r.twinOf].place;
     });
+    skipped = all.skipped.map(s => ({ ...s, place: placeOf(s), name: nameOf(s) }));
     if (results.length === 1 && before !== 1) open.add(0); // One number gets its full answer at once.
     if (!before) {
       // Open one row so people see that rows open. A problem is the most useful one.
@@ -94,18 +85,32 @@
     return !p ? `line ${r.line}` : book && book.use.length > 1 ? `cell ${p.column}${p.row}` : `row ${p.row}`;
   }
 
+  // The company name: from the file's name column, or typed beside the number.
+  const COMPANY = /\b(ltd|limited|llp|pvt|corporation|corp|inc|foundation|company)\b\.?$/i;
+  function nameOf(r) {
+    const p = places && places[r.line - 1];
+    if (p && book && book.names >= 0) return book.sheets[book.sheet].rows[p.row - 1][book.names] || '';
+    return (r.extra || '').split(', ').find(x => COMPANY.test(x) && x.length <= 80) || '';
+  }
+
   const visible = r => filter === 'all' || r.status === filter || kept.has(r.i);
 
   // ---------- Drawing ----------
+
+  function showClear() {
+    $('clear').textContent = input.value ? 'Clear' : 'Undo clear';
+    $('clear').hidden = !input.value && !cleared;
+  }
 
   function draw() {
     const any = results.length > 0;
     $('empty').hidden = any;
     $('results').hidden = !any;
     $('example').hidden = !!input.value;
-    $('clear').hidden = !input.value;
     $('found').className = '';
-    $('found').textContent = any ? `${number(results.length)} number${results.length === 1 ? '' : 's'}` : 'One number per line';
+    const without = skipped.length ? `, ${number(skipped.length)} line${skipped.length === 1 ? '' : 's'} without` : '';
+    $('found').textContent = any ? amount(results.length) + without : skipped.length ? 'No CIN or LLPIN found' : 'One number per line';
+    showClear();
     if (!any) { counts = []; $('list').innerHTML = ''; $('status').textContent = ''; return; }
 
     const total = { all: results.length, ok: 0, odd: 0, bad: 0 };
@@ -119,13 +124,27 @@
     if (phone.matches) $('filters').querySelectorAll('svg').forEach(s => s.previousSibling.prepend(s));
     $('bar').innerHTML = Object.keys(COLOURS).filter(k => total[k]).map(k => `<i style="flex:${total[k]};background:${COLOURS[k]}"></i>`).join('');
     $('status').textContent = `${total.all} checked. ${total.ok} valid, ${total.odd} unusual, ${total.bad} not valid.`;
+    $('skipped').innerHTML = Rows.skipped(skipped);
+    drawFixAll();
     drawList();
+  }
+
+  // One button for all numbers that have a single, clear correction.
+  const canFix = () => results.filter(r => r.fixes.length === 1 && r.fixes[0].sure);
+  function drawFixAll() {
+    batch = batch.filter(i => results[i] && results[i].fix);
+    const n = canFix().length;
+    $('fixall').hidden = n < 2 && !batch.length;
+    $('fixall').innerHTML = n > 1
+      ? `<p><b>${number(n)} numbers have one clear correction each.</b> Check them against your documents after.</p><button class="btn" data-all="fix">Fix all ${number(n)}</button>`
+      : `<p><b>${number(batch.length)} number${batch.length === 1 ? '' : 's'} corrected.</b> Check them against your documents.</p><button class="btn alt" data-all="undo">Undo all</button>`;
+    $('fixall').className = `note after ${n > 1 ? 'n-bad' : 'n-ok'}`;
   }
 
   function drawList() {
     const list = results.filter(visible);
     $('save-title').textContent = filter === 'all' ? `Save ${list.length === 1 ? 'this result' : `all ${number(list.length)} results`}` : `Save these ${number(list.length)} (${WORDS[filter].toLowerCase()})`;
-    $('list').innerHTML = list.slice(0, shown).map(rowHtml).join('');
+    $('list').innerHTML = list.slice(0, shown).map(r => Rows.html(r, open.has(r.i))).join('');
     const left = list.length - shown;
     $('more').hidden = left <= 0;
     $('more').textContent = `Show more (${number(left)} left)`;
@@ -141,88 +160,9 @@
     const old = document.querySelector(`[data-row="${r.i}"]`);
     if (!old) return null;
     const hadFocus = old.contains(document.activeElement);
-    old.outerHTML = rowHtml(r);
+    old.outerHTML = Rows.html(r, open.has(r.i));
     if (hadFocus) focusRow(r.i, '.head');
     return document.querySelector(`[data-row="${r.i}"]`);
-  }
-
-  function rowHtml(r) {
-    const isOpen = open.has(r.i);
-    const quick = !isOpen && r.fixes.length === 1;
-    return `<article class="row ${r.status}${isOpen ? ' open' : ''}${quick ? ' hasfix' : ''}" data-row="${r.i}">
-      <button class="head" aria-expanded="${isOpen}">${ICONS[r.status]}<span class="no mono"><span class="sr">${WORDS[r.status]}: </span>${marked(r)}</span>${sayHtml(r)}<span class="chev"></span></button>
-      ${quick ? `<button class="btn alt quick" data-fix="0" aria-label="Fix ${safe(r.number)}">Fix it</button>` : ''}
-      ${isOpen ? detailsHtml(r) : ''}</article>`;
-  }
-
-  // The number, with every wrong character marked.
-  function marked(r) {
-    const marks = new Set(r.problems.flatMap(p => p.marks));
-    if (!marks.size) return safe(short(r.parts.length ? r.number : r.raw));
-    return [...r.text].slice(0, 80).map((c, i) => (marks.has(i) ? `<mark>${safe(c)}</mark>` : safe(c))).join('').replace(/<\/mark><mark>/g, '');
-  }
-
-  function sayHtml(r) {
-    const c = r.company || {};
-    let title = 'Not recognised';
-    if (r.kind === 'llpin') title = 'Limited liability partnership (LLP)';
-    if (r.kind === 'other-id') title = 'A different kind of number';
-    if (r.kind === 'cin') title = (c.type || 'Company') + (c.state ? ` in ${c.state}` : '');
-
-    // A row shows one short reason. "The year has 3 digits" says more than "20 characters".
-    let concerns = [...r.problems, ...r.warnings];
-    if (concerns.length > 1) concerns = concerns.filter(p => p.part !== 'length');
-    let line = concerns.length ? concerns[0].text : '';
-    if (concerns.length > 1) line += ` And ${concerns.length - 1} more.`;
-    let slim = line;
-    if (!line) {
-      line = r.kind === 'llpin' ? 'State, year and listing are not part of an LLPIN' : `${c.listing}, started in ${c.year}`;
-      slim = r.kind === 'llpin' ? 'Limited liability partnership' : `${c.listing} ${c.type.toLowerCase().replace(/(limited|government) company$/, '$1')}, ${c.state}, ${c.year}`;
-    }
-    const tag = fixNote(r) ? '<span class="tag">Fixed</span>' : r.repeatOf ? `<span class="tag">Same as ${safe(r.repeatOf)}</span>` : '';
-    return `<span class="say"><span class="wide"><b>${safe(title)}${tag}</b><small>${safe(line)}</small></span><small class="slim">${safe(slim)} ${tag}</small></span>`;
-  }
-
-  function detailsHtml(r) {
-    const parts = !r.parts.length ? '' : `<div class="parts${r.kind === 'llpin' ? ' two' : ''}">${r.parts.map((p, j) => {
-      const marks = r.problems.flatMap(x => x.marks);
-      const some = [...p.text].some((_, k) => !marks.includes(p.at + k));
-      const text = !p.text ? '?' : [...p.text].map((c, k) => (p.bad && some && marks.includes(p.at + k) ? `<mark>${safe(c)}</mark>` : safe(c))).join('');
-      return `<div class="part k${r.kind === 'llpin' ? [2, 1][j] : j}${p.bad ? ' x' : ''}"><span class="chip mono">${text}</span><div><small>${p.label}</small><b>${safe(p.meaning.replace(/ limited company$/, ' limited'))}</b></div></div>`;
-    }).join('')}</div>`;
-    return `<div class="in">${parts}${notesHtml(r)}${howHtml(r)}</div>`;
-  }
-
-  const note = (kind, lines, buttons = '') =>
-    `<div class="note n-${kind}"><div>${lines.map(l => `<p>${l}</p>`).join('')}</div>${buttons && `<div class="do">${buttons}</div>`}</div>`;
-
-  function notesHtml(r) {
-    let html = '';
-    const done = fixNote(r);
-    if (done) {
-      html += note('ok', [`<b>Fixed.</b> ${safe(done.change)} Check it against the original document.`], '<button class="btn alt" data-undo>Undo</button>');
-    }
-    // With one problem, the row already says it. With more, list them all here.
-    if (r.problems.length > 1) html += note('bad', r.problems.map(p => safe(p.text)));
-    r.fixes.forEach((f, k) => {
-      html += note('bad', [`${r.fixes.length > 1 ? 'It could be' : 'Did you mean'} <b class="mono">${safe(f.number)}</b>${r.fixes.length > 1 ? '.' : '?'}`, `${r.problems[0].part === 'length' ? safe(f.change) + ' ' : ''}Check the original document first.`],
-        `<button class="btn" data-fix="${k}">Yes, fix it</button><button class="btn alt" data-copy="${safe(f.number)}">Copy</button>`);
-    });
-    if (r.warnings.length) html += note('odd', ['The format is correct, but something is unusual.', ...r.warnings.map(w => safe(`${w.text} ${w.more}`))]);
-    const info = [...r.info];
-    if (r.kind === 'llpin' && r.status !== 'bad') info.push('An LLPIN only identifies the LLP. State, year and listing are not part of it.');
-    if (r.extra) info.push(`Also on this line, not checked: ${short(r.extra)}`);
-    if (info.length) html += note('info', info.map(safe));
-    return html;
-  }
-
-  function howHtml(r) {
-    const steps = [[true, `Read from ${placeOf(r)}: ${short(r.raw)}`]];
-    if (r.cleaned.length) steps.push([true, `Cleaned: ${r.cleaned.join(', ')}`]);
-    if (r.kind === 'cin') steps.push([r.text.length === 21, `Length: ${r.text.length} of 21 characters`]);
-    r.parts.forEach(p => steps.push([!p.bad, `${p.label}: ${p.text || 'missing'}${p.bad ? `, ${p.meaning.toLowerCase().replace('l or u', 'L or U')}` : p.meaning !== p.text && p.label !== 'Industry code' ? `, ${p.meaning}` : ''}`]));
-    if (!r.parts.length) steps.push([false, 'Compared with the shape of a CIN and an LLPIN: no match']);
-    return `<details class="how"><summary>How we checked this</summary><ul>${steps.map(([ok, t]) => `<li>${ICONS[ok ? 'ok' : 'bad']}<span>${safe(t)}</span></li>`).join('')}</ul></details>`;
   }
 
   // ---------- Fixing ----------
@@ -231,13 +171,47 @@
 
   // Changes one number in the box, then checks everything again.
   function replace(r, text) {
+    const before = results.length;
     input.setRangeText(text, r.start, r.end, 'preserve');
     kept.add(r.i);
     open.add(r.i);
     run();
+    if (results.length !== before) { [kept, open, fixed].forEach(x => x.clear()); run(); return; } // Rows moved.
     Motion.countUp(counts, number, 400);
     Motion.pop(document.querySelector(`[data-row="${r.i}"] .head > svg`));
   }
+
+  // Writes many numbers into the box, from the last to the first, so the places stay right.
+  function replaceMany(rows, textOf) {
+    if (rows.some(r => input.value.slice(r.start, r.end) !== r.raw)) { run(); return; }
+    let text = input.value;
+    [...rows].reverse().forEach(r => { text = text.slice(0, r.start) + textOf(r) + text.slice(r.end); kept.add(r.i); });
+    input.value = text;
+    run();
+    Motion.countUp(counts, number, 600);
+    rows.slice(0, PAGE_SIZE).forEach(r => { const el = document.querySelector(`[data-row="${r.i}"] .head > svg`); if (el) Motion.pop(el); });
+  }
+
+  $('fixall').addEventListener('click', e => {
+    const button = e.target.closest('[data-all]');
+    if (!button) return;
+    if (button.dataset.all === 'fix') {
+      const rows = canFix();
+      rows.forEach(r => fixed.set(r.i, { from: r.raw, to: r.fixes[0].number, change: r.fixes[0].change }));
+      batch = [...batch, ...rows.map(r => r.i)];
+      replaceMany(rows, r => fixed.get(r.i).to);
+      $('status').textContent = `${rows.length} numbers corrected.`;
+    } else {
+      const rows = batch.map(i => results[i]).sort((a, b) => a.i - b.i);
+      const old = new Map(rows.map(r => [r.i, r.fix.from]));
+      rows.forEach(r => fixed.delete(r.i));
+      batch = [];
+      replaceMany(rows, r => old.get(r.i));
+      $('status').textContent = 'Undone.';
+    }
+    const next = $('fixall').querySelector('button');
+    if (next) next.focus({ preventScroll: true });
+  });
 
   function focusRow(i, what) {
     const el = document.querySelector(`[data-row="${i}"] ${what}`);
@@ -283,6 +257,19 @@
     }
   });
 
+  // A number typed again inside its row.
+  $('list').addEventListener('submit', e => {
+    e.preventDefault();
+    const r = results[e.target.closest('.row').dataset.row];
+    const to = e.target.querySelector('input').value.trim();
+    if (!to || to === r.raw) { e.target.querySelector('input').focus(); return; }
+    if (input.value.slice(r.start, r.end) !== r.raw) { run(); return; }
+    const old = fixed.get(r.i);
+    fixed.set(r.i, { from: old && old.to === r.raw ? old.from : r.raw, to, change: 'You typed it again.' });
+    replace(r, to);
+    focusRow(r.i, '.head');
+  });
+
   $('filters').addEventListener('click', e => {
     const button = e.target.closest('button');
     if (!button) return;
@@ -306,7 +293,7 @@
   function showMore() {
     const next = results.filter(visible).slice(shown, shown + PAGE_SIZE);
     shown += PAGE_SIZE;
-    $('list').insertAdjacentHTML('beforeend', next.map(rowHtml).join(''));
+    $('list').insertAdjacentHTML('beforeend', next.map(r => Rows.html(r, open.has(r.i))).join(''));
     Motion.rows(rowEls().slice(-next.length));
     const left = results.filter(visible).length - shown;
     $('more').hidden = left <= 0;
@@ -327,6 +314,7 @@
     if (places && input.value.split('\n').length !== places.length) places = null; // Lines moved, so row numbers no longer fit.
     if (!input.value) closeFile();
     kept.clear();
+    cleared = '';
     const show = pasted ? 'all' : 'new';
     timer = setTimeout(() => start(show), pasted ? 30 : 200);
     pasted = false;
@@ -351,19 +339,28 @@
     results = [];
     fixed.clear();
     kept.clear();
+    batch = [];
+    cleared = '';
     if (show === 'file') run(show); // The file card already says that work is going on.
     else start(show);
   }
   $('example').addEventListener('click', () => { closeFile(); setText(EXAMPLE); });
-  $('clear').addEventListener('click', () => { closeFile(); setText(''); input.focus(); });
+  $('clear').addEventListener('click', () => {
+    const [text, back] = [input.value, cleared];
+    if (text) closeFile();
+    setText(text ? '' : back);
+    cleared = text;
+    showClear();
+    input.focus();
+  });
 
   // ---------- Saving and printing ----------
 
   // What you see is what you save: a filter also applies to the file.
   function table() {
     const list = results.filter(visible);
-    const rows = list.map(r => Exports.row(r, placeOf(r), fixNote(r)));
-    return [rows, Exports.summary(rows, book && book.name, filter === 'all' ? '' : WORDS[filter].toLowerCase())];
+    const rows = list.map(Exports.row);
+    return [rows, Exports.summary(rows, book && book.name, filter === 'all' ? '' : WORDS[filter].toLowerCase(), skipped)];
   }
 
   document.querySelector('.save').addEventListener('click', async e => {
@@ -422,7 +419,7 @@
     $('file').hidden = false;
   }
 
-  async function openFile(file) {
+  async function openFile(file, count = 1) {
     if (input.value && (edited || fixed.size) && !confirm('This file will replace the list in the box. Continue?')) { $('picker').value = ''; return; }
     closeFile();
     const mine = turn;
@@ -452,8 +449,10 @@
         book = { name: file.name, sheets, sheet: sheets.indexOf(best), use: best.use };
         await say('Checking the numbers…');
         if (mine !== turn) return;
+        book.names = Files.nameColumn(book.sheets[book.sheet].columns, book.use);
         useColumns();
       }
+      if (count > 1) $('file').insertAdjacentHTML('beforeend', `<p>You dropped ${count} files. Only this one was read. Please add them one at a time.</p>`);
       Motion.fileCard($('file'));
       $('file').scrollIntoView({ behavior: 'smooth', block: 'nearest' });
     } catch (e) {
@@ -474,13 +473,14 @@
   function useColumns(keepOpen) {
     const sheet = book.sheets[book.sheet];
     const chosen = sheet.columns.filter(c => book.use.includes(c.index));
-    const name = c => `column ${c.letter}${c.heading ? `, “${short(c.heading).slice(0, 30)}”` : ''}`;
+    const name = c => c.index < 0 ? 'column A onwards, joined' : `column ${c.letter}${c.heading ? `, “${short(c.heading).slice(0, 30)}”` : ''}`;
+    const named = sheet.columns.find(c => c.index >= 0 && c.index === book.names);
     let body;
     if (chosen.length) {
       const got = Files.take(sheet.rows, chosen);
       places = got.places;
       setText(got.text, 'file');
-      body = ticks([`Read ${number(sheet.rows.length)} rows`, `Using column${chosen.length > 1 ? 's' : ''} ${chosen.map(c => c.letter + (c.heading ? ` (${short(c.heading).slice(0, 30)})` : '')).join(' and ')}`, `Checked ${amount(results.length)}`]);
+      body = ticks([`Read ${number(sheet.rows.length)} rows`, `Using column${chosen.length > 1 ? 's' : ''} ${chosen.map(c => c.index < 0 ? 'A onwards, joined' : c.letter + (c.heading ? ` (${short(c.heading).slice(0, 30)})` : '')).join(' and ')}`, ...(named ? [`Names from column ${named.letter} (${short(named.heading || 'no heading').slice(0, 30)})`] : []), `Checked ${amount(results.length)}`]);
       const skipped = [];
       if (got.headings === 1) skipped.push('Row 1 was read as the heading.');
       if (got.headings > 1) skipped.push(`Rows 1 to ${number(got.headings)} were read as headings.`);
@@ -500,6 +500,7 @@
     }
     if (likely.length > 1) choose += likely.map(c => `<button class="pick" data-column="${c.index}" aria-pressed="${book.use.includes(c.index)}">${safe(name(c)).replace('column', 'Column')}</button>`).join('');
     if (others.length) choose += `<select data-other aria-label="Use another column"><option value="">${chosen.length ? 'Another column' : 'Choose a column'}</option>${others.map(c => `<option value="${c.index}">${safe(name(c)).replace('column', 'Column')}</option>`).join('')}</select>`;
+    if (chosen.length) choose += `<label>Names from <select data-names><option value="-1">No column</option>${sheet.columns.filter(c => c.index >= 0 && !book.use.includes(c.index)).map(c => `<option value="${c.index}"${c.index === book.names ? ' selected' : ''}>${safe(name(c)).replace('column', 'Column')}</option>`).join('')}</select></label>`;
     fileCard(chosen.length ? 'done' : 'odd', book.name, body + (choose && `<details class="how"${keepOpen || !chosen.length ? ' open' : ''}><summary>Change ${book.sheets.length > 1 ? 'sheet or ' : ''}column</summary><div class="choose">${choose}</div></details>`));
   }
 
@@ -519,14 +520,20 @@
     const use = book.use.includes(c) ? book.use.filter(x => x !== c) : [...book.use, c];
     if (!use.length) return; // At least one column stays on.
     book.use = use;
+    if (use.includes(book.names)) book.names = -1;
     useColumns(true);
     $('file').querySelector(`[data-column="${c}"]`).focus({ preventScroll: true });
   });
   $('file').addEventListener('change', e => {
-    const { sheet, other } = e.target.dataset;
+    const { sheet, other, names } = e.target.dataset;
+    if (names !== undefined) { // Only the names change, so fixes are safe.
+      book.names = +e.target.value;
+      run();
+      return;
+    }
     if (sheet === undefined && other === undefined) return;
     if (!mayReload()) { useCard(e.target, sheet !== undefined); return; }
-    if (sheet !== undefined) { book.sheet = +e.target.value; book.use = book.sheets[book.sheet].use; }
+    if (sheet !== undefined) { book.sheet = +e.target.value; book.use = book.sheets[book.sheet].use; book.names = Files.nameColumn(book.sheets[book.sheet].columns, book.use); }
     else if (e.target.value) book.use = [+e.target.value];
     useColumns(true);
   });
@@ -543,7 +550,7 @@
     if (!hasFile(e)) return;
     e.preventDefault();
     $('form').classList.remove('dropping');
-    if (e.dataTransfer.files[0]) openFile(e.dataTransfer.files[0]);
+    if (e.dataTransfer.files[0]) openFile(e.dataTransfer.files[0], e.dataTransfer.files.length);
   });
 
   const phone = matchMedia('(max-width:640px)');

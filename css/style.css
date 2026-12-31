@@ -75,6 +75,11 @@ main{padding:28px 0 60px}
 .hint{display:flex;justify-content:space-between;align-items:center;gap:12px;color:var(--body);font-size:15px;margin-bottom:8px}
 .link{border:0;background:none;color:var(--pd);font-weight:600;padding:6px 0;white-space:nowrap}
 
+/* Fix all, and lines without a number */
+#fixall{margin:0 0 14px}
+#fixall p{flex:1 1 320px}
+#skipped .how{margin:2px 0 4px}
+
 /* Save and print */
 .save{display:flex;justify-content:space-between;align-items:center;gap:12px;font-size:15px;color:var(--body);margin-bottom:4px}
 .save>div{display:flex;gap:8px}
@@ -96,7 +101,7 @@ main{padding:28px 0 60px}
 .tag{display:inline-block;font:500 13px/1.3 Geist,sans-serif;color:var(--pd);background:var(--ps);border-radius:99px;padding:2px 9px;margin-left:6px;vertical-align:1px}
 .chev{width:10px;height:10px;border:solid var(--quiet);border-width:0 2px 2px 0;transform:rotate(45deg) translate(-2px,-2px);transition:transform .2s}
 .open .chev{transform:rotate(225deg) translate(-3px,-3px)}
-.quick{position:absolute;right:52px;top:12px;height:40px;padding:0 15px;color:var(--pd)!important;border-color:var(--pl)!important;font-weight:600!important}
+.quick{position:absolute;right:52px;top:50%;transform:translateY(-50%);height:40px;padding:0 15px;color:var(--pd)!important;border-color:var(--pl)!important;font-weight:600!important}
 .quick:hover{background:var(--ps)!important}
 .hasfix .say{padding-right:88px}
 
@@ -124,6 +129,10 @@ main{padding:28px 0 60px}
 .how ul{list-style:none;padding:0}
 .how li{display:flex;gap:9px;align-items:flex-start;padding:3px 0;overflow-wrap:anywhere;min-width:0}
 .how li svg{width:15px;height:15px;flex:none;margin-top:4px}
+.again{display:flex;gap:8px;align-items:flex-end;margin-top:12px;font-size:15px;color:var(--body)}
+.again label{flex:0 1 420px;min-width:0}
+.again input{display:block;width:100%;height:44px;margin-top:3px;border:1px solid var(--line2);border-radius:6px;padding:0 12px;font-size:16px;color:var(--ink)}
+.end a{color:var(--pd);font-weight:600}
 .more-rows{display:block;margin:18px auto 0}
 .end{margin-top:26px;color:var(--body);font-size:15px}
 
@@ -135,7 +144,7 @@ main{padding:28px 0 60px}
   .chev{grid-column:3;grid-row:1}
   .slim .tag{margin-left:0}
   .say .wide{display:none}.say .slim{display:block}
-  .quick{right:12px;top:auto;bottom:9px;height:36px;padding:0 12px}
+  .quick{right:12px;top:auto;transform:none;bottom:9px;height:36px;padding:0 12px}
   .hasfix .say{padding-right:72px;min-height:36px;display:flex;align-items:center}
 }
 @media(max-width:640px){
@@ -176,6 +185,8 @@ main{padding:28px 0 60px}
   .part div{order:1;grid-column:span 12;margin:0}
   .two .chip+div{grid-column:span 12}
   .note{padding:11px 13px}
+  #fixall .btn{width:100%}
+  .again{flex-wrap:wrap}.again label,.again .btn{flex:1 0 100%}
   .note .do{width:100%}.note .do .btn{flex:1}
 }
 @media(max-width:350px){.foot .btn{padding:0 10px}.no{font-size:14px}.sum span{font-size:12px}.chip{font-size:14px}}
@@ -193,6 +204,7 @@ main{padding:28px 0 60px}
   #paper td{vertical-align:top;border-bottom:.5pt solid #D1D5DB;padding:4px 6px}
   #paper td:nth-child(2){font-family:"Geist Mono",ui-monospace,monospace;overflow-wrap:anywhere}
   #paper th:nth-child(1),#paper th:nth-child(3),#paper th:nth-child(5),#paper th:nth-child(7){width:21mm}
+  #paper .named th:nth-child(1){width:42mm}
   #paper th:nth-child(2){width:48mm}#paper th:nth-child(6){width:31mm}#paper th:nth-child(8){width:40mm}
   #paper td:nth-child(3){font-weight:600;white-space:nowrap}
   #paper .ok td:nth-child(3){color:#15803D}#paper .odd td:nth-child(3){color:#A34F00}#paper .bad td:nth-child(3){color:#B3261E}

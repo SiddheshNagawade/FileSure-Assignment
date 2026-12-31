@@ -83,3 +83,8 @@ The government does not appear to publish one official list. This one combines a
 
 ## Suggested wording on the page
 Show the state name first, then the office where it helps. Example: "Maharashtra (Pune registrar)". For an unknown code: "XX is not a state code used in CINs", with a suggestion if it is in the table above.
+
+## Wrong codes the page can correct
+People write these by mistake. They are our own list of likely slips, not an official one. A code with two answers is never fixed in bulk.
+
+CG → CT, UK → UR or UT, UA → UR or UT, LA → LH, KE → KL, MU → MH, NH → MH, ND → DL, DE → DL, MG → ML, PJ → PB, PU → PB or UP, GU → GJ, BH → BR, PC → PY, PO → PY, TE → TG or TS, OS → OD or OR, OI → OD or OR, HA → HR, HI → HP, RA → RJ, KN → KA, AD → AP, SI → SK, NG → NL, WE → WB, GO → GA.

@@ -20,6 +20,9 @@ Always add one honest line on the page: **"We check the format. This does not co
 | `CIN:` or `LLPIN -` in front, or `1.` numbering | Remove the label |
 | Commas or semicolons at the end, or several numbers on a line | Split |
 | Empty lines | Skip, do not show as errors |
+| Headings, "NA", totals, page numbers, Excel errors | Skip, but list them apart with the reason |
+| A number inside a web address, file name, stars or slashes | Find it |
+| A number broken over lines | Join it |
 | LLPIN without a hyphen | Accept, show it with the hyphen |
 | The same number twice | Show both, mark the repeat |
 
@@ -35,17 +38,19 @@ Always show what the person typed next to the cleaned number.
 | Part | Not valid | Unusual, only warn |
 |---|---|---|
 | Length | Not 21 characters. Say how many there are | |
-| Listing | Not L or U | L with a private type (PTC, OPC, FTC, ULT, GAT) or NPL |
+| Listing | Not L or U | L with a private type (PTC, OPC, FTC, ULT, GAT), NPL or GAP |
 | Industry | Anything but 5 digits | None. 00000 and 99999 are fine |
 | State | Not one of the 47 codes | A 2026 code (DC, UW, MR, ME, WR) with a year before 2026 |
 | Year | Not 4 digits, in the future, or before 1850 | |
-| Type | Not one of the 12 codes | OPC with a year before 2014 |
-| Registration | Anything but 6 digits | 000000 |
+| Type | Not one of the 12 codes | OPC with a year before 2014. Another private type before 1913 |
+| Registration | Anything but 6 digits | 000000, 123456, 654321, or one digit six times |
 
 **Report every problem in a number, not just the first.** If the length is wrong, say that first, because the other parts have shifted.
 
 ## Look-alike letters
 Scans often swap O and 0, I or L and 1, S and 5, B and 8. We know which places must be letters and which must be digits, so we can say: "Character 6 is the letter O. Did you mean zero?" **Suggest, never fix silently.** This is a legal ID.
+
+Every problem we could think of, with its solution, is in `10-problem-list.md` and `11-solutions.html`.
 
 ## Mistakes a strict checker would make
 These are all real or possible, so do not reject them:

@@ -2,7 +2,7 @@
 
 Take-home project for FileSure. Build a web page where someone pastes CINs and LLPINs, one per line, and sees what each one means. Due **Friday 1 January 2027, 11:59 pm India time**.
 
-**Stage (31 Dec 2026):** stages 1 (paste and check), 2 (file uploads) and 3 (exports) are built and tested, waiting for the user's feedback. Next is stage 4, extras and polish. Code goes to github.com/SiddheshNagawade/FileSure-Assignment. The page itself is not online yet.
+**Stage (31 Dec 2026):** stages 1 (paste and check), 2 (file uploads) and 3 (exports) are built and tested. Version 6 adds help for every problem on the long list. It waits for the user's feedback. Next is stage 4, extras and polish. Code goes to github.com/SiddheshNagawade/FileSure-Assignment. The page itself is not online yet.
 
 ## Read only what the task needs
 | Need | File |
@@ -11,6 +11,9 @@ Take-home project for FileSure. Build a web page where someone pastes CINs and L
 | CIN structure, LLPIN structure | `research/02-cin-format.md`, `research/05-llpin-format.md` |
 | State codes, company types | `research/03-state-codes.md`, `research/04-company-types.md` |
 | What to reject, warn about or accept | `research/06-edge-cases-and-rules.md` |
+| Everything that can go wrong, and what the page misses today | `research/10-problem-list.md`, made by `node tests/try-problems.js` from `tests/problems.js` |
+| The same list with solutions and real rows, to scroll through | `research/11-solutions.html`, also fed by `tests/problems.js` |
+| Drawing one result row, shared by both pages | `js/rows.js` |
 | Sources, and what is still uncertain | `research/07-sources-and-confidence.md` |
 | What the user has decided, and what is still open | `research/08-product-decisions.md` |
 | Stages, users and tool choices | `research/09-build-plan.md` |

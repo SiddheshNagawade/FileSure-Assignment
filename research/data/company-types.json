@@ -122,5 +122,20 @@
       "realExample": "U21012KA1995ULT018250",
       "short": "Private unlimited company"
     }
-  ]
+  ],
+  "commonMistakes": {
+    "PVT": ["PTC"],
+    "PTE": ["PTC"],
+    "PRV": ["PTC"],
+    "PRI": ["PTC"],
+    "PTY": ["PTC"],
+    "PUB": ["PLC"],
+    "LTD": ["PLC", "PTC"],
+    "LIM": ["PLC", "PTC"],
+    "SEC": ["NPL"],
+    "NPO": ["NPL"],
+    "NGO": ["NPL"],
+    "GOV": ["GOI"],
+    "GOT": ["GOI"]
+  }
 }

@@ -12,6 +12,7 @@ function makeLists() {
     states: Object.fromEntries(s.codes.map(c => [c.code, { name: c.state, status: c.status, note: c.note || '' }])),
     stateMistakes: s.commonMistakes,
     types: Object.fromEntries(t.codes.map(c => [c.code, { name: c.label, short: c.short, form: c.legalForm, note: c.note || '' }])),
+    typeMistakes: t.commonMistakes,
   };
   return '// Made by tools/make-lists.js from research/data. Do not edit by hand.\n' +
     'var CIN_LISTS = ' + JSON.stringify(lists, null, 1) + ';\n' +

@@ -34,3 +34,8 @@ PTC and PLC cover most companies. The bottom five rows of the table are rare.
 3. **GAP and GAT are loosely named.** Most guides say "General Association". "Limited by guarantee" is clearer for readers.
 4. **Producer companies** (farmer companies) have no code of their own. Two were seen under FTC.
 5. **Do not over-read NPL.** Some trade bodies are NPL, some are GAP or GAT.
+
+## Wrong codes the page can correct
+Our own list of likely slips, not an official one.
+
+PVT → PTC, PTE → PTC, PRV → PTC, PRI → PTC, PTY → PTC, PUB → PLC, LTD → PLC or PTC, LIM → PLC or PTC, SEC → NPL, NPO → NPL, NGO → NPL, GOV → GOI, GOT → GOI.

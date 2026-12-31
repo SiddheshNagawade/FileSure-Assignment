@@ -146,7 +146,25 @@ var Files = (function () {
       const best = [...columns].sort((a, b) => (b.cin * 2 + b.llpin) - (a.cin * 2 + a.llpin))[0];
       if (best && best.cin + best.llpin) use = [best];
     }
+    // The six parts of a CIN may sit in six columns. Then whole rows are read.
+    if (!use.length) {
+      const joined = { index: -1, letter: '', heading: '', filled: 0, cin: 0, llpin: 0, first: -1, start: 0 };
+      rows.slice(0, SAMPLE).forEach((row, r) => {
+        if (!row.some(Boolean)) return;
+        joined.filled++;
+        if (Checker.findNumbers(row.join(' ')).some(n => Checker.check(n.raw).kind === 'cin')) { joined.cin++; if (joined.first < 0) joined.start = joined.first = r; }
+      });
+      if (joined.cin) { columns.push(joined); use = [joined]; }
+    }
     return { columns, use: use.map(c => c.index).sort((a, b) => a - b) };
+  }
+
+  // The column with company names: first one that says "name", then "Company", "Client" and so on.
+  function nameColumn(columns, use) {
+    const free = columns.filter(c => c.index >= 0 && !use.includes(c.index));
+    const named = free.find(c => /\bname\b/i.test(c.heading)) ||
+      free.find(c => /^(company|client|party|entity|firm|business|customer|vendor|supplier|llp)s?$/i.test(c.heading));
+    return named ? named.index : -1;
   }
 
   // Takes the chosen columns out of the table, one number per line.
@@ -156,10 +174,11 @@ var Files = (function () {
     let empty = 0;
     let left = 0;
     const from = Math.min(...columns.map(c => c.start));
+    const cellOf = (row, col) => (col.index < 0 ? row.join(' ').trim() : row[col.index]);
     for (let r = from; r < rows.length; r++) {
-      if (!columns.some(col => rows[r][col.index])) { empty++; continue; }
+      if (!columns.some(col => cellOf(rows[r], col))) { empty++; continue; }
       for (const col of columns) {
-        const cell = rows[r][col.index];
+        const cell = cellOf(rows[r], col);
         if (!cell || r < col.start) continue;
         if (lines.length >= MAX_NUMBERS) { left++; continue; }
         lines.push(cell.replace(/\s*\n\s*/g, ', '));
@@ -169,7 +188,7 @@ var Files = (function () {
     return { text: lines.join('\n'), places, empty, left, headings: from };
   }
 
-  return { loadTool, read, findColumns, take, letter, FileProblem };
+  return { loadTool, read, findColumns, nameColumn, take, letter, FileProblem };
 })();
 
 if (typeof module === 'object') module.exports = Files;

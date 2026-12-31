@@ -245,11 +245,88 @@ var CIN_LISTS = {
    "UR",
    "UT"
   ],
+  "UA": [
+   "UR",
+   "UT"
+  ],
   "LA": [
    "LH"
   ],
   "KE": [
    "KL"
+  ],
+  "MU": [
+   "MH"
+  ],
+  "NH": [
+   "MH"
+  ],
+  "ND": [
+   "DL"
+  ],
+  "DE": [
+   "DL"
+  ],
+  "MG": [
+   "ML"
+  ],
+  "PJ": [
+   "PB"
+  ],
+  "PU": [
+   "PB",
+   "UP"
+  ],
+  "GU": [
+   "GJ"
+  ],
+  "BH": [
+   "BR"
+  ],
+  "PC": [
+   "PY"
+  ],
+  "PO": [
+   "PY"
+  ],
+  "TE": [
+   "TG",
+   "TS"
+  ],
+  "OS": [
+   "OD",
+   "OR"
+  ],
+  "OI": [
+   "OD",
+   "OR"
+  ],
+  "HA": [
+   "HR"
+  ],
+  "HI": [
+   "HP"
+  ],
+  "RA": [
+   "RJ"
+  ],
+  "KN": [
+   "KA"
+  ],
+  "AD": [
+   "AP"
+  ],
+  "SI": [
+   "SK"
+  ],
+  "NG": [
+   "NL"
+  ],
+  "WE": [
+   "WB"
+  ],
+  "GO": [
+   "GA"
   ]
  },
  "types": {
@@ -325,6 +402,49 @@ var CIN_LISTS = {
    "form": "private",
    "note": "Rare"
   }
+ },
+ "typeMistakes": {
+  "PVT": [
+   "PTC"
+  ],
+  "PTE": [
+   "PTC"
+  ],
+  "PRV": [
+   "PTC"
+  ],
+  "PRI": [
+   "PTC"
+  ],
+  "PTY": [
+   "PTC"
+  ],
+  "PUB": [
+   "PLC"
+  ],
+  "LTD": [
+   "PLC",
+   "PTC"
+  ],
+  "LIM": [
+   "PLC",
+   "PTC"
+  ],
+  "SEC": [
+   "NPL"
+  ],
+  "NPO": [
+   "NPL"
+  ],
+  "NGO": [
+   "NPL"
+  ],
+  "GOV": [
+   "GOI"
+  ],
+  "GOT": [
+   "GOI"
+  ]
  }
 };
 if (typeof module === 'object') module.exports = CIN_LISTS;

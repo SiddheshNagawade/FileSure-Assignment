@@ -1,0 +1,283 @@
+<!DOCTYPE html>
+<html lang="en">
+<!-- Every problem from tests/problems.js, with its solution and how it looks on the page.
+     The rows are drawn live by the page's own code, so they can never differ from the real page.
+     Open it with a double-click. To change the text, edit tests/problems.js. -->
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Every problem and its solution</title>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Geist:wght@400;500;600;700&family=Geist+Mono:wght@400;500;600&display=swap">
+<link rel="stylesheet" href="../css/style.css">
+<style>
+  .top{padding-top:34px;padding-bottom:8px}
+  .top p{color:var(--body);font-size:17px;margin-top:8px;max-width:760px}
+  h2{font-size:26px;font-weight:600;letter-spacing:-.01em;line-height:1.25}
+  .kinds{display:grid;grid-template-columns:repeat(3,1fr);gap:10px;margin:22px 0 0}
+  .kinds button{border:1px solid var(--line2);background:#fff;border-radius:12px;padding:11px 15px;text-align:left;line-height:1.35}
+  .kinds button:hover{background:#FAFAFA}
+  .kinds [aria-pressed=true]{background:var(--ps);border-color:var(--p);box-shadow:inset 0 0 0 1px var(--p)}
+  .kinds strong{font-size:21px;font-weight:600;margin-right:7px}
+  .kinds b{font-weight:600}
+  .kinds small{display:block;font-size:14px;color:var(--body);margin-top:2px}
+  .goto{position:sticky;top:0;z-index:5;background:#fff;border-bottom:1px solid var(--line);margin-top:22px}
+  .goto .wrap{display:flex;gap:12px;align-items:center;justify-content:space-between;padding-top:9px;padding-bottom:9px}
+  .goto select{font:inherit;font-size:15px;border:1px solid var(--line2);background:#fff;color:var(--ink);border-radius:6px;height:42px;padding:0 10px;min-width:0;flex:0 1 380px}
+  .group{padding-top:44px;scroll-margin-top:30px}
+  .why{display:grid;grid-template-columns:repeat(3,1fr);gap:22px;margin:12px 0 4px;font-size:15px;color:var(--body)}
+  .why b{display:block;color:var(--pd);font-weight:600}
+  .item{display:grid;grid-template-columns:280px minmax(0,1fr);gap:8px 28px;border-top:1px solid var(--line);padding:18px 0;margin-top:14px}
+  .item+.item{margin-top:0}
+  .item h3{font-size:16px;font-weight:600;line-height:1.35;overflow-wrap:anywhere}
+  .item h3 i{font-style:normal;font-weight:400;color:var(--quiet);margin-right:5px}
+  .item p{font-size:15px;color:var(--body);margin-top:5px}
+  .typed{font-size:14px;background:#FAFAFA;border:1px solid var(--line);border-radius:6px;padding:6px 10px;margin-top:9px;white-space:pre-wrap;overflow-wrap:anywhere;max-height:150px;overflow:auto}
+  .do-what{display:inline-block;font-size:14px;font-weight:600;border-radius:99px;padding:2px 11px;margin-top:9px;background:var(--ps);color:var(--pd)}
+  .do-what.nothing{background:#ECFDF3;color:#166534}
+  .do-what.gap,.do-what.new{background:#fff;color:var(--body);box-shadow:inset 0 0 0 1px var(--line2)}
+  .item .row:first-child,.item .file{margin-top:0;margin-bottom:0}
+  .item .row{content-visibility:visible}
+  @media(min-width:861px){.item .parts:not(.two){grid-template-columns:1fr 1.3fr 1.25fr 1.15fr 1.3fr 1.45fr}.item .chip{font-size:22px}}
+  .item .note{margin-top:0}
+  .item .row .note{margin-top:14px}
+  .none{color:var(--quiet)!important;font-size:15px}
+  .sheet{border-collapse:collapse;font-size:13.5px;margin-top:9px;display:block;overflow:auto;max-height:170px}
+  .sheet td{border:1px solid var(--line2);padding:2px 7px;white-space:nowrap;height:25px}
+  .search{border:1px solid var(--line2);border-radius:6px;height:44px;padding:0 14px;font:inherit;width:100%;max-width:420px;color:var(--ink)}
+  .marks{display:flex;gap:22px;flex-wrap:wrap}
+  .marks span{display:flex;gap:8px;align-items:center;font-weight:500}.marks svg{width:22px}
+  @media(max-width:860px){.item{grid-template-columns:minmax(0,1fr);gap:12px}.kinds{grid-template-columns:1fr 1fr}.why{grid-template-columns:1fr;gap:10px}}
+  @media(max-width:640px){.top{padding-top:22px}.kinds{gap:7px}.kinds button{padding:9px 11px}.kinds small{font-size:13px}h2{font-size:22px}.goto .link{font-size:15px}}
+</style>
+</head>
+<body>
+<header><div class="wrap"><span class="logo">CIN checker</span><span class="private">For us, not for visitors</span></div></header>
+<div class="wrap top">
+  <h1>Every problem and its solution</h1>
+  <p id="lead"></p>
+  <div class="kinds" id="kinds"></div>
+</div>
+<div class="goto"><div class="wrap"><select id="jump" aria-label="Go to a group"></select><button class="link" id="all">Open all rows</button></div></div>
+<main class="wrap" id="groups" style="padding-top:0"></main>
+
+<script src="../js/lists.js"></script>
+<script src="../js/checker.js"></script>
+<script src="../js/files.js"></script>
+<script src="../js/rows.js"></script>
+<script>var exports = {};</script>
+<script src="../tests/problems.js"></script>
+<script>
+(function () {
+  const { ICONS, WORDS, safe } = Rows;
+  const { pasted, tables, around, groups } = exports;
+  const YEAR = 2026; // Fixed, so "next year" in the examples stays in the future.
+  const $ = id => document.getElementById(id);
+
+  // What the visitor has to do, from the least work to the most.
+  const KINDS = {
+    nothing: ['Nothing to do', 'The page handles it by itself.'],
+    tap: ['One tap', 'We offer the right number. The visitor compares it with the document.'],
+    choose: ['Choose one', 'Two or three answers are possible.'],
+    look: ['Look once', 'Nothing is wrong for sure, but it is worth a look.'],
+    type: ['Look and type again', 'Part of the number is lost. We show which part.'],
+    find: ['Bring the right one', 'A different number, file or copy is needed.'],
+    verify: ['Verify with the ministry', 'The format is perfect. Only the records can tell.'],
+    gap: ['Not built yet', 'The plan is written beside each one.'],
+    new: ['Not tested yet', 'We write what we expect, not what we saw.'],
+  };
+  const ORDER = Object.keys(KINDS);
+
+  // ---------- One example: a small list with its own fixes ----------
+  const boxes = [];
+  function example(text, more = {}) {
+    boxes.push({ text, open: new Set(), fixed: new Map(), ...more });
+    return `<div class="demo" data-box="${boxes.length - 1}">${rowsOf(boxes.length - 1)}</div>`;
+  }
+  function read(b) {
+    const { results, skipped } = Checker.checkAll(b.text, YEAR);
+    const place = r => (b.places ? b.places[r.line - 1] : `line ${r.line}`);
+    results.forEach(r => {
+      r.place = place(r);
+      r.name = b.names ? b.names[r.line - 1] : '';
+      const f = b.fixed.get(r.i);
+      r.fix = f && f.to === r.raw ? f : null;
+      if (r.sameAs !== undefined) r.same = results[r.sameAs].place;
+      if (r.twinOf !== undefined) r.twin = results[r.twinOf].place;
+    });
+    return { results, skipped: skipped.map(s => ({ ...s, place: place(s), name: b.names ? b.names[s.line - 1] : '' })) };
+  }
+  function rowsOf(k) {
+    const b = boxes[k];
+    const { results, skipped } = read(b);
+    let html = '';
+    if (b.fixall) {
+      const n = results.filter(r => r.fixes.length === 1 && r.fixes[0].sure).length;
+      html += n ? `<div class="note n-bad"><div><p><b>${n} numbers have one clear correction each.</b> Check them against your documents after.</p></div><button class="btn" data-every="fix">Fix all ${n}</button></div>`
+        : `<div class="note n-ok"><div><p><b>${results.length} numbers corrected.</b> Check them against your documents.</p></div><button class="btn alt" data-every="undo">Undo all</button></div>`;
+    }
+    html += Rows.skipped(skipped).replace('<details', '<details open');
+    html += results.slice(0, 6).map(r => Rows.html(r, b.open.has(r.i))).join('');
+    if (results.length > 6) html += `<p class="none">And ${results.length - 6} more rows.</p>`;
+    return html || '<p class="none">No row appears.</p>';
+  }
+
+  $('groups').addEventListener('click', e => {
+    const demo = e.target.closest('.demo');
+    const button = e.target.closest('button');
+    if (!demo || !button) return;
+    const b = boxes[demo.dataset.box];
+    const { results } = read(b);
+    const row = button.closest('.row');
+    const r = row && results[row.dataset.row];
+    const swap = (r, to) => { b.text = b.text.slice(0, r.start) + to + b.text.slice(r.end); };
+    if (button.dataset.every === 'fix') {
+      [...results].reverse().forEach(x => { if (x.fixes.length === 1 && x.fixes[0].sure) { b.fixed.set(x.i, { from: x.raw, to: x.fixes[0].number, change: x.fixes[0].change }); swap(x, x.fixes[0].number); } });
+    } else if (button.dataset.every === 'undo') {
+      [...results].reverse().forEach(x => { if (x.fix) swap(x, x.fix.from); });
+      b.fixed.clear();
+    } else if (button.dataset.fix !== undefined) {
+      const f = r.fixes[button.dataset.fix];
+      b.fixed.set(r.i, { from: r.raw, to: f.number, change: f.change });
+      b.open.add(r.i);
+      swap(r, f.number);
+    } else if (button.dataset.undo !== undefined) {
+      swap(r, r.fix.from);
+      b.fixed.delete(r.i);
+    } else if (button.dataset.copy !== undefined) {
+      navigator.clipboard.writeText(button.dataset.copy).then(() => { button.textContent = 'Copied'; }, () => { button.textContent = 'Could not copy'; });
+      return;
+    } else if (button.classList.contains('head')) {
+      b.open.has(r.i) ? b.open.delete(r.i) : b.open.add(r.i);
+    } else return;
+    demo.innerHTML = rowsOf(demo.dataset.box);
+  });
+  $('groups').addEventListener('submit', e => {
+    e.preventDefault();
+    const demo = e.target.closest('.demo');
+    const b = boxes[demo.dataset.box];
+    const r = read(b).results[e.target.closest('.row').dataset.row];
+    const to = e.target.querySelector('input').value.trim();
+    if (!to || to === r.raw) return;
+    b.fixed.set(r.i, { from: r.fix ? r.fix.from : r.raw, to, change: 'You typed it again.' });
+    b.text = b.text.slice(0, r.start) + to + b.text.slice(r.end);
+    demo.innerHTML = rowsOf(demo.dataset.box);
+  });
+
+  // ---------- What the visitor has to do, and how it is solved, from the real result ----------
+  function work(r) {
+    const n = r.fixes.length;
+    if (r.status === 'ok') return ['nothing', r.cleaned.length ? `Cleaned by itself: ${r.cleaned.join(', ')}.` : 'Accepted as it is.'];
+    if (r.status === 'odd') return ['look', 'Not rejected, because it can be real. The row says what is unusual.'];
+    if (n > 1) return ['choose', `${n} numbers are possible, so the visitor picks after a look at the document.`];
+    if (n) return ['tap', `${r.fixes[0].change} ${r.fixes[0].sure ? 'It is also part of “Fix all”.' : 'The button is inside the row. Not part of “Fix all”, because we cannot be sure.'}`];
+    if (r.kind === 'other-id') return ['find', 'We name the number, so it is clear that the wrong one was copied.'];
+    if (!r.parts.length) return ['find', 'The row says what was expected. The right number can be typed in the row.'];
+    return ['type', 'We mark the wrong part. A guess could be wrong, so it is typed again inside the row.'];
+  }
+  function solve(input, expected) {
+    const { results, skipped } = Checker.checkAll(input, YEAR);
+    if (expected[0] === '?') return ['verify', 'The number cannot show this. The link under the results leads to the ministry’s search.'];
+    if (!results.length) return ['nothing', skipped.length ? 'Listed apart. It does not count as wrong.' : 'Ignored.'];
+    return results.map(work).sort((a, b) => ORDER.indexOf(b[0]) - ORDER.indexOf(a[0]))[0];
+  }
+
+  // ---------- Drawing ----------
+  const visibleText = s => (s.length > 300 ? `${s.slice(0, 120)}…  (${s.length.toLocaleString('en-IN')} characters)` : s).replace(/[\u0000-\u0008\u000E-\u001F\u200B-\u200F\u202A-\u202E\uFEFF]/g, '·');
+  const card = (kind, name, text, lines) => `<div class="file f-${kind}"><div class="f-top"><b>${safe(name)}</b></div>${lines ? `<ul class="ticks">${lines.map(l => `<li>${ICONS.ok}${safe(l)}</li>`).join('')}</ul>` : ''}${text ? `<p>${safe(text)}</p>` : ''}</div>`;
+
+  function lookOf(look) {
+    if (!look) return '';
+    const [type, a, b, c] = look;
+    if (type === 'file') return card(a, b, c);
+    if (type === 'ticks') return card('ok', a, c, b);
+    if (type === 'row' || type === 'skipped') return example(a, { names: a.split('\n').map(() => b), places: a.split('\n').map((_, i) => `line ${i + 1}`), start: true });
+    if (type === 'twin') return example('L17110MH1973PLC019786\nU17110MH1973PLC019786', { openRow: 1 });
+    if (type === 'fixall') return example('U72200TG2O14PTC093412\nL17110NH1973PLC019786\nU72900KA2008PVT046374', { fixall: true });
+    if (type === 'button') return `<span class="btn alt" style="display:inline-block;line-height:42px">${safe(a)}</span>`;
+    if (type === 'say') return `<div class="note"><p>${safe(a)}</p></div>`;
+    if (type === 'icons') return `<div class="marks">${['ok', 'odd', 'bad'].map(k => `<span>${ICONS[k]}${WORDS[k]}</span>`).join('')}</div>`;
+    if (type === 'search') return '<input class="search" placeholder="Search a name or number" aria-label="Planned search field" disabled>';
+    return '';
+  }
+
+  const count = {};
+  let n = 0;
+  function item(kind, what, how, typed, shown) {
+    count[kind] = (count[kind] || 0) + 1;
+    return `<article class="item" data-kind="${kind}"><div><h3><i>${++n}</i>${safe(what)}</h3>${typed}<span class="do-what ${kind}">${KINDS[kind][0]}</span>${how && shown ? `<p>${safe(how)}</p>` : ''}</div><div>${shown || `<p style="margin:0">${safe(how)}</p>`}</div></article>`;
+  }
+
+  const names = [];
+  function group(name, items) {
+    const g = groups[name];
+    names.push(name);
+    return `<section class="group" id="g${names.length - 1}"><h2>${safe(name)}</h2>
+      <div class="why"><p><b>Why it happens</b>${safe(g.why)}</p><p><b>How we solve it</b>${safe(g.how)}</p><p><b>What else we looked at</b>${safe(g.other)}</p></div>${items.join('')}</section>`;
+  }
+
+  let html = '';
+  for (const [name, cases] of pasted) {
+    let first = true; // The first one of each group that needs the visitor is shown open.
+    html += group(name, cases.map(([what, input, expected]) => {
+      const [kind, how] = solve(input, expected);
+      // Also open: rows where the correction is only inside, because we are not sure of it.
+      const start = (first && kind !== 'nothing') || kind === 'choose' || (kind === 'tap' && how.includes('Not part'));
+      first = first && !start;
+      return item(kind, what, how, input.trim() ? `<div class="typed mono">${safe(visibleText(input))}</div>` : '', example(input, { start }));
+    }));
+  }
+  html += group('Tables inside an uploaded file', tables.map(([what, rows]) => {
+    const { columns, use } = Files.findColumns(rows);
+    const chosen = columns.filter(c => use.includes(c.index));
+    const sheet = `<table class="sheet"><tbody>${rows.slice(0, 8).map(r => `<tr>${r.slice(0, 8).map(c => `<td>${safe(Rows.short(String(c)))}</td>`).join('')}</tr>`).join('')}</tbody></table>`;
+    if (!chosen.length) return item('choose', what, '', sheet, card('odd', 'clients.xlsx', 'We found no CINs or LLPINs in this file. Choose the column to check.'));
+    const { text, places } = Files.take(rows, chosen);
+    const joined = chosen[0].index < 0;
+    const named = columns.find(c => c.index >= 0 && c.index === Files.nameColumn(columns, use));
+    const lines = [joined ? 'Using column A onwards, joined' : `Using column${chosen.length > 1 ? 's' : ''} ${chosen.map(c => c.letter + (c.heading ? ` (${c.heading})` : '')).join(' and ')}`];
+    if (named) lines.push(`Names from column ${named.letter} (${named.heading})`);
+    const [kind] = solve(text, 'ok');
+    return item(kind, what, '', sheet, card('ok', 'clients.xlsx', '', lines) + '<div style="height:10px"></div>' +
+      example(text, { places: places.map(p => `row ${p.row}`), names: named ? places.map(p => rows[p.row - 1][named.index] || '') : null }));
+  }));
+  for (const [name, items] of around) {
+    html += group(name, items.map(([what, state, does, how, look]) => item(state === 'ok' ? does : state, what, how, '', lookOf(look))));
+  }
+  $('groups').innerHTML = html;
+
+  // Open the first example of each group, and the ones that are about the open row.
+  function openStart(k) {
+    const b = boxes[k];
+    if (b.start || b.openRow) { b.open.add(b.openRow || 0); document.querySelector(`[data-box="${k}"]`).innerHTML = rowsOf(k); }
+  }
+  boxes.forEach((_, k) => openStart(k));
+
+  const easy = count.nothing + count.tap;
+  $('lead').textContent = `${n} things that can go wrong. For ${easy} of them the visitor does nothing, or taps once. Every row below is drawn by the real page, so you can open it, fix it and undo it. Choose a kind to see only those.`;
+  $('kinds').innerHTML = ORDER.filter(k => count[k]).map(k => `<button data-kind="${k}" aria-pressed="false"><strong>${count[k]}</strong><b>${KINDS[k][0]}</b><small>${KINDS[k][1]}</small></button>`).join('');
+  let chosen = '';
+  function filter() {
+    document.querySelectorAll('.item').forEach(i => { i.hidden = !!chosen && i.dataset.kind !== chosen; });
+    document.querySelectorAll('.group').forEach(g => { g.hidden = !g.querySelector('.item:not([hidden])'); });
+    document.querySelectorAll('#kinds button').forEach(b => b.setAttribute('aria-pressed', b.dataset.kind === chosen));
+    $('jump').innerHTML = `<option value="">Go to a group</option>${names.map((name, i) => ($('g' + i).hidden ? '' : `<option value="g${i}">${safe(name)}</option>`)).join('')}`;
+  }
+  $('kinds').addEventListener('click', e => {
+    const b = e.target.closest('button');
+    if (b) { chosen = chosen === b.dataset.kind ? '' : b.dataset.kind; filter(); }
+  });
+  $('jump').addEventListener('change', e => { if (e.target.value) $(e.target.value).scrollIntoView(); e.target.value = ''; });
+  let allOpen = false;
+  $('all').addEventListener('click', () => {
+    allOpen = !allOpen;
+    $('all').textContent = allOpen ? 'Close all rows' : 'Open all rows';
+    boxes.forEach((b, k) => {
+      b.open = new Set(allOpen ? read(b).results.slice(0, 6).map(r => r.i) : []);
+      document.querySelector(`[data-box="${k}"]`).innerHTML = rowsOf(k);
+    });
+  });
+  filter();
+})();
+</script>
+</body>
+</html>

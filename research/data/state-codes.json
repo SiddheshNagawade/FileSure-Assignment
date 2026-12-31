@@ -333,18 +333,33 @@
     }
   ],
   "commonMistakes": {
-    "CG": [
-      "CT"
-    ],
-    "UK": [
-      "UR",
-      "UT"
-    ],
-    "LA": [
-      "LH"
-    ],
-    "KE": [
-      "KL"
-    ]
+    "CG": ["CT"],
+    "UK": ["UR", "UT"],
+    "UA": ["UR", "UT"],
+    "LA": ["LH"],
+    "KE": ["KL"],
+    "MU": ["MH"],
+    "NH": ["MH"],
+    "ND": ["DL"],
+    "DE": ["DL"],
+    "MG": ["ML"],
+    "PJ": ["PB"],
+    "PU": ["PB", "UP"],
+    "GU": ["GJ"],
+    "BH": ["BR"],
+    "PC": ["PY"],
+    "PO": ["PY"],
+    "TE": ["TG", "TS"],
+    "OS": ["OD", "OR"],
+    "OI": ["OD", "OR"],
+    "HA": ["HR"],
+    "HI": ["HP"],
+    "RA": ["RJ"],
+    "KN": ["KA"],
+    "AD": ["AP"],
+    "SI": ["SK"],
+    "NG": ["NL"],
+    "WE": ["WB"],
+    "GO": ["GA"]
   }
 }

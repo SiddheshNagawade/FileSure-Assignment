@@ -44,11 +44,13 @@
       <div class="bar" id="bar" aria-hidden="true"></div>
       <div class="hint after"><span>Open a row to see what each part means.</span><button class="link" id="all"></button></div>
     </div>
+    <div id="fixall" class="note after" hidden></div>
     <div class="save after" role="group" aria-labelledby="save-title"><span id="save-title"></span><div>
       <button class="btn alt" data-save="excel">Excel</button><button class="btn alt" data-save="pdf">PDF</button><button class="btn alt" data-save="csv">CSV</button><button class="btn alt" data-save="print">Print</button><button class="btn alt" data-save="copy">Copy</button></div></div>
+    <div id="skipped" class="after"></div>
     <div id="list"></div>
     <button class="btn alt more-rows after" id="more" hidden></button>
-    <p class="end after">We check the format. This does not confirm that a company exists or is active.</p>
+    <p class="end after">We check the format. This does not confirm that a company exists or is active. To confirm that, open <a href="https://www.mca.gov.in/" target="_blank" rel="noopener">mca.gov.in</a> and choose MCA Services, then View Company/LLP Master Data.</p>
   </section>
   <p class="sr" id="status" role="status"></p>
 </div></main>
@@ -58,6 +60,7 @@
 <script src="js/checker.js"></script>
 <script src="js/files.js"></script>
 <script src="js/exports.js"></script>
+<script src="js/rows.js"></script>
 <script src="js/motion.js"></script>
 <script src="js/page.js"></script>
 </body>

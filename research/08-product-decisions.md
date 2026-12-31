@@ -124,3 +124,22 @@ The user pointed out that counts still climbing while the finished rows were alr
 Known limit: the PDF shows Hindi and other non-Western letters as "?". No CIN or LLPIN contains them. Excel, CSV and print show them properly.
 
 Measured on the user's Mac: 10,000 results to Excel in about 1 second, 5,000 to PDF in about 2 seconds.
+
+## Version 6: help for every problem (31 December 2026)
+
+The user asked for a list of everything that can go wrong, then to fix it, and for one page that shows each problem, its solution and how it looks. That page is `11-solutions.html`.
+
+| Choice | Reason |
+|---|---|
+| "Fix all" uses only look-alike characters and known wrong codes with one answer | These are the safe ones. A list of 200 should not need 200 taps |
+| A dropped zero, a doubled character or swapped parts are offered inside the row, one at a time | Likely, but not sure. Each needs a look at the document |
+| "Undo all" and "Undo clear" | A slip should cost nothing |
+| A wrong number can be typed again inside its row | No searching in a long list |
+| Headings, "NA" and totals are listed apart, not counted as wrong | A good list should not look bad, and nothing is dropped silently |
+| Company names appear in each row and in all downloads | People know clients by name, not by number |
+| 123456 and AAA-0000 are "Unusual", not "Not valid" | They look made up, but could be real |
+| The same company with two CINs is pointed out, not merged | It can be an old and a new number. The visitor decides |
+| A link to the ministry's site under the results | Only its records can show if a company exists |
+| Dots, slashes and underscores are cleaned if exactly a CIN remains | They change nothing in the number |
+
+The solutions page draws its rows with the same code as the real page (`js/rows.js`), so the two cannot differ.
