@@ -15,19 +15,23 @@
 
 <section class="hero"><div class="wrap">
   <h1>Check any CIN or LLPIN, <em>line by line.</em></h1>
-  <p>Paste a list and see what each number means, and what is wrong.</p>
+  <p>Paste a list or upload a file. See what each number means, and what is wrong.</p>
   <form class="box" id="form">
     <label class="sr" for="input">CINs and LLPINs, one per line</label>
     <textarea id="input" spellcheck="false" autocomplete="off" autocapitalize="characters" placeholder="L17110MH1973PLC019786&#10;ADE-0199"></textarea>
     <div class="foot">
       <span id="found">One number per line</span>
-      <div><button type="button" class="btn alt" id="example">Try an example</button><button type="button" class="btn alt" id="clear" hidden>Clear</button><button class="btn">Check</button></div>
+      <div><button type="button" class="btn alt" id="example">Example</button><button type="button" class="btn alt" id="clear" hidden>Clear</button><button type="button" class="btn alt" id="upload">Upload file</button><button class="btn">Check</button></div>
     </div>
+    <input type="file" id="picker" accept=".xlsx,.xls,.xlsb,.ods,.csv,.tsv,.txt" hidden>
+    <p class="drop" aria-hidden="true">Drop your Excel, CSV or text file here</p>
   </form>
 </div></section>
 
 <main><div class="wrap">
   <noscript><p>This page needs JavaScript to check numbers. Please turn it on in your browser.</p></noscript>
+
+  <section id="file" class="file" aria-label="Your file" hidden></section>
 
   <section id="empty" class="empty">
     <div><b>CIN</b><p>The 21-character number of a company. It shows listing, state, year and company type.</p></div>
@@ -49,6 +53,7 @@
 
 <script src="js/lists.js"></script>
 <script src="js/checker.js"></script>
+<script src="js/files.js"></script>
 <script src="js/motion.js"></script>
 <script src="js/page.js"></script>
 </body>

@@ -86,7 +86,23 @@ for (let i = 0; i < 20000; i++) {
 }
 passed++;
 
-// 8. Huge input does not freeze the page.
+// 8. Finding the right column in an uploaded table.
+globalThis.Checker = Checker;
+const Files = require('../js/files.js');
+const pick = rows => {
+  const { columns, use } = Files.findColumns(rows);
+  const got = use.length ? Files.take(rows, columns.filter(c => use.includes(c.index))) : { text: '', places: [] };
+  return [use.map(Files.letter).join(), got.text, got.places.map(p => p.column + p.row).join()];
+};
+same('CIN column by name', pick([['Name', 'CIN'], ['X', A], ['Y', B]]), ['B', `${A}\n${B}`, 'B2,B3']);
+same('client codes shaped like LLPINs are left out', pick([['Code', 'CIN', 'LLPIN'], ['CUS1001', A, ''], ['CUS1002', '', 'AAA-1234']]), ['B,C', `${A}\nAAA-1234`, 'B2,C3']);
+same('no heading', pick([[A], [B]]), ['A', `${A}\n${B}`, 'A1,A2']);
+same('a wrong first number is kept', pick([['CIN'], ['not available'], [A]]), ['A', `not available\n${A}`, 'A2,A3']);
+same('title above the heading', pick([['Report'], [], ['Corporate Identity Number'], [A]]), ['A', A, 'A4']);
+same('nothing found', pick([['Name'], ['Example Foods']]), ['', '', '']);
+same('column letters', [0, 25, 26, 701, 702].map(Files.letter), ['A', 'Z', 'AA', 'ZZ', 'AAA']);
+
+// 9. Huge input does not freeze the page.
 const start = Date.now();
 for (const junk of ['A1'.repeat(500000), ' '.repeat(200000) + 'x', '..."'.repeat(50000) + 'x', `${A}\n`.repeat(10000)]) {
   Checker.findNumbers(junk).forEach(f => Checker.check(f.raw, YEAR));

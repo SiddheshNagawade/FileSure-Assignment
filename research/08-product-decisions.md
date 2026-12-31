@@ -83,3 +83,21 @@ The user asked for results to unfold quickly instead of appearing at once, becau
 ## Versions (31 December 2026)
 
 The user asked for each step to be kept separately, so progress is visible and can be undone. Each stage is a working copy in `versions/` and a Git tag (`v1`, `v2`...). Use `node tools/save-version.js 3-file-uploads` to save the next one.
+
+## Stage 2 build: file uploads (31 December 2026)
+
+| Choice | Reason |
+|---|---|
+| Upload button, and drop a file anywhere on the page | Both are familiar |
+| The file is opened inside the browser | Client lists are private, and no server is needed |
+| The page finds the CIN and LLPIN columns by itself, says which it used, and lets people change it | Nobody should prepare a file first, and nothing is hidden |
+| Client codes such as CUS1001 have the same shape as an LLPIN, so a column of them is used only if it is named LLPIN or nothing better exists | Otherwise ordinary codes would be checked by mistake |
+| Numbers go into the same box as pasted text | One way of checking, so Fix and Undo work the same |
+| Results say "row 7" or "cell D7" of the file | Easy to find the mistake in Excel |
+| The kind of file is read from its contents, not its name | Many ".xls" downloads are really web pages |
+| Changing the column after fixes asks first | Fixes would be lost |
+| Limits: 30 MB and 2,00,000 numbers, and the page says so if they are passed | Keeps the browser from freezing |
+| PDF, Word, locked, damaged and empty files each get their own message | The visitor learns what to do next |
+| Progress text only for files over about 200 KB | Smaller ones are ready at once |
+
+Tested with 20 sample files. A 10,000-row Excel file took about 0.6 seconds on the user's Mac.

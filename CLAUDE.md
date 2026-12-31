@@ -2,7 +2,7 @@
 
 Take-home project for FileSure. Build a web page where someone pastes CINs and LLPINs, one per line, and sees what each one means. Due **Friday 1 January 2027, 11:59 pm India time**.
 
-**Stage (31 Dec 2026):** stage 1 (paste, check, results, fix button) is built and tested, waiting for the user's feedback. Next is stage 2, file uploads. Not online yet.
+**Stage (31 Dec 2026):** stages 1 (paste and check), animations and 2 (file uploads) are built and tested, waiting for the user's feedback. Next is stage 3, exports. Not online yet.
 
 ## Read only what the task needs
 | Need | File |
@@ -16,6 +16,8 @@ Take-home project for FileSure. Build a web page where someone pastes CINs and L
 | Stages, users and tool choices | `research/09-build-plan.md` |
 | Colours, font and look | `design/style-guide.md` |
 | The page | `index.html`, `css/style.css`, `js/page.js` |
+| Reading uploaded files | `js/files.js`, with outside tools in `lib/` |
+| Sample files, made by `tests/make-files.js` | `tests/files/` |
 | Movement on the page | `js/motion.js` |
 | Earlier versions, and how to save one | `versions/README.md` |
 | The checking rules in code | `js/checker.js` |

@@ -20,6 +20,9 @@
   let filter = 'all';
   let shown = PAGE_SIZE;
   let open = new Set();     // Rows that are open.
+  let book = null;          // The uploaded file: { name, sheets, sheet, columns, use }.
+  let places = null;        // Where each line came from in the file: { row, column }.
+  let edited = false;       // The box was changed after the file was read.
   let kept = new Set();     // Rows just fixed. They stay in view even if the filter no longer fits.
   const fixed = new Map();  // Row to { from, to, change }, so a fix can be undone.
 
@@ -39,7 +42,7 @@
       const r = { ...Checker.check(place.raw), ...place, i };
       if (r.status !== 'bad') {
         if (seen.has(r.number)) r.repeatOf = seen.get(r.number);
-        else seen.set(r.number, r.line);
+        else seen.set(r.number, placeOf(r));
       }
       return r;
     });
@@ -53,7 +56,7 @@
     }
     if (filter !== 'all' && !results.some(visible)) filter = 'all';
     draw();
-    if (show === 'all') arrive(rowEls());
+    if (show === 'all' || show === 'file') arrive(rowEls(), show === 'file' ? 350 : 0);
     else if (show === 'new') arrive(rowEls().filter(el => +el.dataset.row >= before));
   }
 
@@ -67,14 +70,19 @@
 
   const rowEls = () => [...$('list').children];
 
-  function arrive(rows) {
+  function arrive(rows, wait = 0) {
     if (!rows.length) return;
-    Motion.rows(rows);
+    Motion.rows(rows, wait);
     if (rows.length === rowEls().length) {
       counts.forEach(c => { c.from = 0; });
       Motion.growBar($('bar'));
     }
-    Motion.countUp(counts, number, Motion.listTime(rows.length));
+    Motion.countUp(counts, number, wait + Motion.listTime(rows.length));
+  }
+
+  function placeOf(r) {
+    const p = places && places[r.line - 1];
+    return !p ? `line ${r.line}` : book && book.use.length > 1 ? `cell ${p.column}${p.row}` : `row ${p.row}`;
   }
 
   const visible = r => filter === 'all' || r.status === filter || kept.has(r.i);
@@ -161,7 +169,7 @@
       line = r.kind === 'llpin' ? 'State, year and listing are not part of an LLPIN' : `${c.listing}, started in ${c.year}`;
       slim = r.kind === 'llpin' ? 'Limited liability partnership' : `${c.listing} ${c.type.toLowerCase().replace(/(limited|government) company$/, '$1')}, ${c.state}, ${c.year}`;
     }
-    const tag = fixNote(r) ? '<span class="tag">Fixed</span>' : r.repeatOf ? `<span class="tag">Same as line ${r.repeatOf}</span>` : '';
+    const tag = fixNote(r) ? '<span class="tag">Fixed</span>' : r.repeatOf ? `<span class="tag">Same as ${safe(r.repeatOf)}</span>` : '';
     return `<span class="say"><span class="wide"><b>${safe(title)}${tag}</b><small>${safe(line)}</small></span><small class="slim">${safe(slim)} ${tag}</small></span>`;
   }
 
@@ -199,7 +207,7 @@
   }
 
   function howHtml(r) {
-    const steps = [[true, `Read from line ${r.line}: ${short(r.raw)}`]];
+    const steps = [[true, `Read from ${placeOf(r)}: ${short(r.raw)}`]];
     if (r.cleaned.length) steps.push([true, `Cleaned: ${r.cleaned.join(', ')}`]);
     if (r.kind === 'cin') steps.push([r.text.length === 21, `Length: ${r.text.length} of 21 characters`]);
     r.parts.forEach(p => steps.push([!p.bad, `${p.label}: ${p.text || 'missing'}${p.bad ? `, ${p.meaning.toLowerCase().replace('l or u', 'L or U')}` : p.meaning !== p.text && p.label !== 'Industry code' ? `, ${p.meaning}` : ''}`]));
@@ -299,9 +307,15 @@
   // Waits for a short pause in typing before checking.
   let timer;
   let pasted = false;
-  input.addEventListener('paste', () => { pasted = true; });
+  input.addEventListener('paste', () => {
+    pasted = true;
+    if (input.selectionEnd - input.selectionStart === input.value.length) closeFile(); // A new list replaces the file.
+  });
   input.addEventListener('input', () => {
     clearTimeout(timer);
+    edited = true;
+    if (places && input.value.split('\n').length !== places.length) places = null; // Lines moved, so row numbers no longer fit.
+    if (!input.value) closeFile();
     kept.clear();
     const show = pasted ? 'all' : 'new';
     timer = setTimeout(() => start(show), pasted ? 30 : 200);
@@ -320,15 +334,160 @@
     });
   });
 
-  function setText(text) {
+  function setText(text, show = 'all') {
+    clearTimeout(timer);
     input.value = text;
+    edited = false;
     results = [];
     fixed.clear();
     kept.clear();
-    run('all');
+    if (show === 'file') run(show); // The file card already says that work is going on.
+    else start(show);
   }
-  $('example').addEventListener('click', () => setText(EXAMPLE));
-  $('clear').addEventListener('click', () => { setText(''); input.focus(); });
+  $('example').addEventListener('click', () => { closeFile(); setText(EXAMPLE); });
+  $('clear').addEventListener('click', () => { closeFile(); setText(''); input.focus(); });
+
+  // ---------- Uploaded files ----------
+
+  const nextFrame = () => new Promise(done => setTimeout(done, 30)); // Lets the screen update.
+  let turn = 0; // Goes up with each file, so a slow old file cannot replace a newer one.
+
+  function closeFile() {
+    turn++;
+    book = places = null;
+    $('file').hidden = true;
+    $('picker').value = '';
+  }
+
+  function fileCard(kind, title, body) {
+    $('file').className = `file f-${kind}`;
+    $('file').innerHTML = `<div class="f-top"><b>${safe(short(title))}</b><button class="link" data-close>${kind === 'busy' ? 'Cancel' : 'Remove'}</button></div>${body}`;
+    $('file').hidden = false;
+  }
+
+  async function openFile(file) {
+    if (input.value && (edited || fixed.size) && !confirm('This file will replace the list in the box. Continue?')) { $('picker').value = ''; return; }
+    closeFile();
+    const mine = turn;
+    // Small files are ready at once. For larger ones, say what is happening.
+    const say = async text => {
+      if (file.size < 200000) return;
+      fileCard('busy', file.name, `<p>${text}</p><i class="busy-bar"></i>`);
+      $('status').textContent = text;
+      await nextFrame();
+    };
+    try {
+      await say('Opening the file…');
+      const got = await Files.read(file);
+      if (mine !== turn) return;
+      if (got.text != null) {
+        book = { name: file.name, use: [] };
+        setText(got.text.replace(/\r\n?/g, '\n').trim(), 'file');
+        fileCard('done', file.name, ticks([`Read ${lineCount(input.value)}`, `Checked ${amount(results.length)}`]));
+      } else {
+        const sheets = got.sheets.filter(s => s.rows.some(r => r.some(Boolean)));
+        if (!sheets.length) throw new Files.FileProblem('This file has no text in it.');
+        await say('Looking for the CIN column…');
+        if (mine !== turn) return;
+        sheets.forEach(s => Object.assign(s, Files.findColumns(s.rows)));
+        const hits = s => s.columns.filter(c => s.use.includes(c.index)).reduce((n, c) => n + c.cin + c.llpin, 0);
+        const best = sheets.reduce((a, b) => (hits(b) > hits(a) ? b : a));
+        book = { name: file.name, sheets, sheet: sheets.indexOf(best), use: best.use };
+        await say('Checking the numbers…');
+        if (mine !== turn) return;
+        useColumns();
+      }
+      Motion.fileCard($('file'));
+      $('file').scrollIntoView({ behavior: 'smooth', block: 'nearest' });
+    } catch (e) {
+      if (mine !== turn) return;
+      if (!(e instanceof Files.FileProblem)) console.error(e);
+      const text = e instanceof Files.FileProblem ? e.message : 'Something went wrong while reading this file. Please try another file.';
+      fileCard('bad', file.name, `<p>${safe(text)}</p>`);
+      $('status').textContent = text;
+      $('file').scrollIntoView({ behavior: 'smooth', block: 'nearest' });
+    }
+  }
+
+  const amount = n => `${number(n)} number${n === 1 ? '' : 's'}`;
+  const lineCount = text => { const n = text.split('\n').length; return `${number(n)} line${n === 1 ? '' : 's'}`; };
+  const ticks = list => `<ul class="ticks">${list.map(t => `<li>${ICONS.ok}${safe(t)}</li>`).join('')}</ul>`;
+
+  // Puts the chosen columns into the box and checks them.
+  function useColumns(keepOpen) {
+    const sheet = book.sheets[book.sheet];
+    const chosen = sheet.columns.filter(c => book.use.includes(c.index));
+    const name = c => `column ${c.letter}${c.heading ? `, “${short(c.heading).slice(0, 30)}”` : ''}`;
+    let body;
+    if (chosen.length) {
+      const got = Files.take(sheet.rows, chosen);
+      places = got.places;
+      setText(got.text, 'file');
+      body = ticks([`Read ${number(sheet.rows.length)} rows`, `Using column${chosen.length > 1 ? 's' : ''} ${chosen.map(c => c.letter + (c.heading ? ` (${short(c.heading).slice(0, 30)})` : '')).join(' and ')}`, `Checked ${amount(results.length)}`]);
+      const skipped = [];
+      if (got.headings === 1) skipped.push('Row 1 was read as the heading.');
+      if (got.headings > 1) skipped.push(`Rows 1 to ${number(got.headings)} were read as headings.`);
+      if (got.empty) skipped.push(`${number(got.empty)} row${got.empty === 1 ? '' : 's'} without a number ${got.empty === 1 ? 'was' : 'were'} skipped.`);
+      if (got.left) skipped.push(`Only the first ${number(got.places.length)} numbers were read. ${number(got.left)} were left out.`);
+      if (skipped.length) body += `<p>${skipped.join(' ')}</p>`;
+    } else {
+      body = '<p>We found no CINs or LLPINs in this file. Choose the column to check.</p>';
+    }
+
+    // Columns that hold numbers get a button. The rest are in a list.
+    const likely = sheet.columns.filter(c => c.cin + c.llpin || book.use.includes(c.index));
+    const others = sheet.columns.filter(c => !likely.includes(c));
+    let choose = '';
+    if (book.sheets.length > 1) {
+      choose += `<label>Sheet <select data-sheet>${book.sheets.map((s, i) => `<option value="${i}"${i === book.sheet ? ' selected' : ''}>${safe(short(s.name))}</option>`).join('')}</select></label>`;
+    }
+    if (likely.length > 1) choose += likely.map(c => `<button class="pick" data-column="${c.index}" aria-pressed="${book.use.includes(c.index)}">${safe(name(c)).replace('column', 'Column')}</button>`).join('');
+    if (others.length) choose += `<select data-other aria-label="Use another column"><option value="">${chosen.length ? 'Another column' : 'Choose a column'}</option>${others.map(c => `<option value="${c.index}">${safe(name(c)).replace('column', 'Column')}</option>`).join('')}</select>`;
+    fileCard(chosen.length ? 'done' : 'odd', book.name, body + (choose && `<details class="how"${keepOpen || !chosen.length ? ' open' : ''}><summary>Change ${book.sheets.length > 1 ? 'sheet or ' : ''}column</summary><div class="choose">${choose}</div></details>`));
+  }
+
+  // Reading the file again would lose fixes made since, so ask first.
+  const mayReload = () => !(edited || fixed.size) || confirm('This reads the file again. Your fixes and edits in the box will be lost. Continue?');
+
+  $('file').addEventListener('click', e => {
+    if (e.target.closest('[data-close]')) {
+      if ($('file').classList.contains('f-done')) setText('');
+      closeFile();
+      input.focus();
+      return;
+    }
+    const pick = e.target.closest('[data-column]');
+    if (!pick || !mayReload()) return;
+    const c = +pick.dataset.column;
+    const use = book.use.includes(c) ? book.use.filter(x => x !== c) : [...book.use, c];
+    if (!use.length) return; // At least one column stays on.
+    book.use = use;
+    useColumns(true);
+    $('file').querySelector(`[data-column="${c}"]`).focus({ preventScroll: true });
+  });
+  $('file').addEventListener('change', e => {
+    const { sheet, other } = e.target.dataset;
+    if (sheet === undefined && other === undefined) return;
+    if (!mayReload()) { useCard(e.target, sheet !== undefined); return; }
+    if (sheet !== undefined) { book.sheet = +e.target.value; book.use = book.sheets[book.sheet].use; }
+    else if (e.target.value) book.use = [+e.target.value];
+    useColumns(true);
+  });
+  const useCard = (select, isSheet) => { select.value = isSheet ? book.sheet : ''; };
+
+  $('upload').addEventListener('click', () => $('picker').click());
+  $('picker').addEventListener('change', () => { const f = $('picker').files[0]; if (f) openFile(f); });
+
+  // Dropping a file anywhere on the page works too.
+  const hasFile = e => e.dataTransfer && [...e.dataTransfer.types].includes('Files');
+  addEventListener('dragover', e => { if (hasFile(e)) { e.preventDefault(); $('form').classList.add('dropping'); } });
+  addEventListener('dragleave', e => { if (!e.relatedTarget) $('form').classList.remove('dropping'); });
+  addEventListener('drop', e => {
+    if (!hasFile(e)) return;
+    e.preventDefault();
+    $('form').classList.remove('dropping');
+    if (e.dataTransfer.files[0]) openFile(e.dataTransfer.files[0]);
+  });
 
   const phone = matchMedia('(max-width:640px)');
   phone.addEventListener('change', () => results.length && draw());

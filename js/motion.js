@@ -11,14 +11,14 @@ var Motion = (function () {
   const play = (el, frames, duration, delay = 0) => el && el.animate(frames, { duration, delay, easing: EASE, fill: 'backwards' });
 
   // Opens an element from nothing to its full height.
-  function unfold(el, duration, delay) {
+  function unfold(el, duration, delay, easing = EASE) {
     const { height } = el.getBoundingClientRect();
     const { marginTop } = getComputedStyle(el);
-    return play(el, [
+    return el.animate([
       { height: 0, marginTop: 0, opacity: 0, overflow: 'hidden' },
       { opacity: 1, offset: 0.6 },
       { height: `${height}px`, marginTop, opacity: 1, overflow: 'hidden' },
-    ], duration, delay);
+    ], { duration, delay, easing, fill: 'backwards' });
   }
 
   // The coloured parts of a number appear from left to right, as if being read.
@@ -32,15 +32,17 @@ var Motion = (function () {
   }
 
   // Rows unfold one after another. The icon lands last, like a stamp.
-  function rows(list) {
+  function rows(list, wait = 0) {
     if (off()) return;
     const some = [...list].slice(0, ROWS);
     // Measure every row first, then move them, so the browser does the layout once.
     some.forEach(el => { el.style.contentVisibility = 'visible'; });
     some.forEach(el => el.getBoundingClientRect());
     some.forEach((el, i) => {
-      const delay = i * ROW_GAP;
-      unfold(el, el.classList.contains('open') ? 680 : ROW_TIME, delay);
+      const delay = wait + i * ROW_GAP;
+      // An open row grows at a steady speed, together with the parts inside it.
+      if (el.classList.contains('open')) unfold(el, 620, delay, 'ease-in-out');
+      else unfold(el, ROW_TIME, delay);
       play(el.querySelector('.head > svg'), [{ opacity: 0, transform: 'scale(.2)' }, { opacity: 1, transform: 'scale(1.25)', offset: 0.7 }, { transform: 'none' }], 300, delay + 190);
       if (el.classList.contains('open')) readParts(el, delay + 160);
     });
@@ -76,11 +78,18 @@ var Motion = (function () {
     })(from);
   }
 
+  // The card for an uploaded file: it opens, then each finished step gets its tick.
+  function fileCard(card) {
+    if (off()) return;
+    unfold(card, 260, 0);
+    card.querySelectorAll('.ticks li').forEach((li, i) => play(li, [{ opacity: 0, transform: 'translateX(-6px)' }, { opacity: 1, transform: 'none' }], 240, 120 + i * 140));
+  }
+
   const growBar = bar => { if (!off()) play(bar, [{ clipPath: 'inset(0 100% 0 0)' }, { clipPath: 'inset(0)' }], 900); };
   const pop = el => { if (!off()) play(el, [{ transform: 'scale(.2)', opacity: 0 }, { transform: 'scale(1.3)', opacity: 1, offset: 0.6 }, { transform: 'none' }], 380); };
 
   // How long the whole list takes to arrive, so the counts finish with it.
   const listTime = n => Math.max(450, Math.min(n, ROWS) * ROW_GAP + 250);
 
-  return { rows, openRow, closeRow, countUp, growBar, pop, listTime };
+  return { fileCard, rows, openRow, closeRow, countUp, growBar, pop, listTime };
 })();
