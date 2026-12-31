@@ -1,0 +1,98 @@
+// Run with:  node tests/run-tests.js
+const fs = require('fs');
+const path = require('path');
+const root = path.join(__dirname, '..');
+const Checker = require('../js/checker.js');
+const YEAR = 2026;
+let passed = 0;
+const failed = [];
+const same = (name, got, want) => {
+  if (JSON.stringify(got) === JSON.stringify(want)) passed++;
+  else failed.push(`${name}\n    got  ${JSON.stringify(got)}\n    want ${JSON.stringify(want)}`);
+};
+
+// 1. The researched test numbers, most of them real companies.
+const STATUS = { valid: 'ok', warning: 'odd', invalid: 'bad', 'other-id': 'bad' };
+for (const c of JSON.parse(fs.readFileSync(path.join(root, 'research/data/test-cases.json'), 'utf8')).cases) {
+  const found = Checker.findNumbers(c.input);
+  if (c.expect === 'ignore') { same(`"${c.input}" is skipped`, found.length, 0); continue; }
+  same(`"${c.input}" is one number`, found.length, 1);
+  const r = Checker.check(found[0].raw, YEAR);
+  same(`"${c.input}" result`, r.status, STATUS[c.expect]);
+  const first = (r.problems[0] || r.warnings[0] || {}).part;
+  if (c.problem) same(`"${c.input}" reason`, first, c.problem);
+  if (c.expect === 'other-id') same(`"${c.input}" is named`, r.kind, 'other-id');
+}
+
+// 2. Finding numbers in messy text.
+const numbers = text => Checker.findNumbers(text).map(f => Checker.check(f.raw, YEAR).number);
+const A = 'L17110MH1973PLC019786', B = 'U72900KA2008PTC046374';
+same('comma', numbers(`${A}, ${B}`), [A, B]);
+same('space', numbers(`${A} ${B}`), [A, B]);
+same('two LLPINs', numbers('AAA-1234 AAB-1234'), ['AAA-1234', 'AAB-1234']);
+same('LLPIN with a space', numbers('AAA 1234'), ['AAA-1234']);
+same('tabs inside', numbers('L17110\tMH1973\tPLC019786'), [A]);
+same('spaced numbers with a comma', numbers('L17110 MH1973 PLC019786; U72900 KA2008 PTC046374'), [A, B]);
+same('Windows line ends', numbers(`${A}\r\n\r\n${B}\r\n`), [A, B]);
+same('list numbers', numbers(`1. ${A}\n2) ${B}\n(3) AAA-1234`), [A, B, 'AAA-1234']);
+same('labels', numbers(`CIN No: ${A}\nLLPIN - AAA-1234\nCIN${B}`), [A, 'AAA-1234', B]);
+same('an LLPIN that starts like a label', numbers('CIN-1234\nPAN-1234\nDIN1234'), ['CIN-1234', 'PAN-1234', 'DIN-1234']);
+same('hidden characters', numbers('\uFEFFL17110\u200BMH1973PLC019786\u00A0'), [A]);
+same('quotes', numbers(`"${A}",`), [A]);
+same('wide letters', numbers('Ｌ17110MH1973PLC019786'), [A]);
+same('row with a name', numbers(`Bharat Example Ltd\t${A}\tMumbai`), [A]);
+same('skipped text is reported', Checker.findNumbers(`Bharat Example Ltd\t${A}\tMumbai`)[0].extra, 'Bharat Example Ltd, Mumbai');
+same('name with a comma stays one line', Checker.findNumbers('Bharat Example, Mumbai').length, 1);
+same('a broken number beside a good one is kept', numbers(`${A}, AAA-123`), [A, 'AAA123']);
+const text = `x\n  ${A} , aaa-12b4\n`;
+same('positions point at the original text', Checker.findNumbers(text).map(f => text.slice(f.start, f.end)), ['x', A, 'aaa-12b4']);
+
+// 3. Suggested corrections.
+const fixes = raw => Checker.check(raw, YEAR).fixes.map(f => f.number);
+same('letter O in the year', fixes('U72200TG2O14PTC093412'), ['U72200TG2014PTC093412']);
+same('zero in the type', fixes('U68100OD20250PC048472'), ['U68100OD2025OPC048472']);
+same('several swaps', fixes('LI711OMH1973P1CO19786'), [A]);
+same('state CG', fixes('U58200CG2024PTC015774'), ['U58200CT2024PTC015774']);
+same('state UK has two answers', fixes('U72200UK2014PTC093412'), ['U72200UR2014PTC093412', 'U72200UT2014PTC093412']);
+same('LLPIN', fixes('AAA-12B4'), ['AAA-1284']);
+same('LLPIN with zero', fixes('0AA-1234').length <= 1, true);
+same('foreign letter', fixes('L17110МH1973PLC019786'), [A]);
+same('slashes', fixes('L/17110/MH/1973/PLC/019786'), [A]);
+same('no guess for a missing digit', fixes('L17110MH1973PLC01978'), []);
+same('no guess if the result is still wrong', fixes('L17110MH1O73PLC019786'), []);
+same('no fix for a good number', fixes(A), []);
+
+// 4. The reason names the right part.
+const why = raw => Checker.check(raw, YEAR).problems.map(p => p.part);
+same('short industry code', why('L1711MH1973PLC019786'), ['length', 'industry']);
+same('first letter missing', why('17110MH1973PLC019786'), ['length', 'listing']);
+same('one short, one long', why('L1711MH1973PLC0197866'), ['industry', 'registration']);
+same('every problem is listed', why('X17110XX2099ABC01978A'), ['listing', 'state', 'year', 'type', 'registration']);
+same('cut off', why('L17110MH')[0], 'length');
+
+// 5. The year limit follows the visitor's date.
+same('2027 is wrong in 2026', Checker.check('U62090WR2027PTC292761', 2026).status, 'bad');
+same('2027 is right in 2027', Checker.check('U62090WR2027PTC292761', 2027).status, 'ok');
+
+// 6. The page uses the same lists as the research.
+same('lists are up to date', fs.readFileSync(path.join(root, 'js/lists.js'), 'utf8') === require('../tools/make-lists.js')(), true);
+
+// 7. Nothing makes it crash.
+const odd = 'AL0O1 -,;\t\n"<>&/\\😀éМ١\u200B.9Z8U';
+for (let i = 0; i < 20000; i++) {
+  let s = i % 2 ? A.slice(0, (Math.random() * 22) | 0) : '';
+  for (let j = (Math.random() * 12) | 0; j > 0; j--) s += [...odd][(Math.random() * [...odd].length) | 0];
+  try { Checker.findNumbers(s).forEach(f => Checker.check(f.raw, YEAR)); } catch (e) { failed.push(`crash on ${JSON.stringify(s)}: ${e.message}`); break; }
+}
+passed++;
+
+// 8. Huge input does not freeze the page.
+const start = Date.now();
+for (const junk of ['A1'.repeat(500000), ' '.repeat(200000) + 'x', '..."'.repeat(50000) + 'x', `${A}\n`.repeat(10000)]) {
+  Checker.findNumbers(junk).forEach(f => Checker.check(f.raw, YEAR));
+}
+same('huge input takes under 3 seconds', Date.now() - start < 3000, true);
+same('a long line still gives up its number', numbers('word '.repeat(100) + A), [A]);
+
+console.log(`${passed} passed, ${failed.length} failed`);
+if (failed.length) { console.log('- ' + failed.join('\n- ')); process.exitCode = 1; }

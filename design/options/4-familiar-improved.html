@@ -1,0 +1,124 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Design 4: Familiar, improved</title>
+<link href="https://fonts.googleapis.com/css2?family=Geist:wght@400;500;600;700&family=Geist+Mono:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+:root{--ink:#192839;--body:#545454;--quiet:#6B6E78;--p:#A860B9;--pd:#864D94;--ps:#F6EFF8;--pl:#E4CEE9;--line:#E5E7EB;--line2:#D1D5DB;--ok:#15803D;--odd:#A34F00;--bad:#B3261E}
+*{box-sizing:border-box;margin:0}
+body{font:16px/1.5 Geist,system-ui,sans-serif;color:var(--ink);background:#fff}
+button{font:inherit;color:inherit;cursor:pointer}
+:focus-visible{outline:3px solid var(--p);outline-offset:2px}
+.mono{font-family:"Geist Mono",ui-monospace,monospace}
+.wrap{max-width:1080px;margin:0 auto;padding:0 24px}
+.preview{background:var(--ink);color:#fff;text-align:center;font-size:14px;padding:7px 16px}
+header{border-bottom:1px solid var(--line)}
+header .wrap{height:60px;display:flex;align-items:center;justify-content:space-between;gap:16px}
+.logo{font-weight:700;font-size:18px;color:var(--p)}
+.private{font-size:14px;color:var(--body)}
+.hero{padding:44px 0 48px;text-align:center;background:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='48' height='48'%3E%3Cpath d='M24 15v18M15 24h18' stroke='%23a860b9' stroke-opacity='.16'/%3E%3C/svg%3E"),radial-gradient(620px 340px at 76% 0,#E6D3EC,transparent),radial-gradient(480px 300px at 100% 62%,#FBE6D2,transparent),radial-gradient(480px 300px at 0 20%,#F6EFF8,transparent)}
+h1{font-size:40px;font-weight:600;letter-spacing:-.02em;line-height:1.15;text-wrap:balance}
+h1 em{font-style:normal;color:var(--p)}
+.hero p{font-size:18px;color:var(--body);margin-top:10px;text-wrap:balance}
+.box{max-width:760px;margin:26px auto 0;background:#fff;border:1px solid var(--line2);border-radius:14px;text-align:left;box-shadow:0 8px 28px rgba(16,24,40,.1);overflow:hidden}
+textarea{display:block;width:100%;height:158px;border:0;padding:16px 20px;font:15px/1.65 "Geist Mono",monospace;color:var(--ink);resize:vertical;outline-offset:-3px!important}
+.foot{display:flex;align-items:center;justify-content:space-between;gap:10px;border-top:1px solid var(--line);background:#FAFAFA;padding:10px 10px 10px 20px;color:var(--body);font-size:15px}
+.foot div{display:flex;gap:8px}
+.btn{border:1px solid var(--p);background:var(--p);color:#fff;font-weight:600;border-radius:6px;padding:0 20px;height:44px;white-space:nowrap}
+.btn.alt{background:#fff;color:var(--ink);border-color:var(--line2);font-weight:500;padding:0 16px}
+main{padding:30px 0 60px}
+.sum{display:grid;grid-template-columns:repeat(4,1fr);gap:12px}
+.sum button{display:grid;grid-template-columns:1fr auto;align-items:center;text-align:left;border:1px solid var(--line2);background:#fff;border-radius:14px;padding:13px 16px;transition:background .15s,border-color .15s}
+.sum strong{grid-row:1;font-size:30px;line-height:1.15;font-weight:600}
+.sum span{grid-row:2;font-weight:500;color:var(--body)}
+.sum svg{grid-row:1/3;grid-column:2;width:26px;height:26px}
+.sum button:hover{background:#FAFAFA}
+.sum [aria-pressed=true]{background:var(--ps);border-color:var(--p);box-shadow:inset 0 0 0 1px var(--p)}
+.bar{display:flex;gap:3px;height:6px;margin:14px 0 24px}
+.bar i{border-radius:3px}
+.hint{display:flex;justify-content:space-between;gap:12px;color:var(--body);font-size:15px;margin-bottom:10px}
+.link{border:0;background:none;color:var(--pd);font-weight:600;padding:4px 0;white-space:nowrap}
+.row{border:1px solid var(--line);border-radius:14px;margin-top:10px;background:#fff;transition:border-color .15s,box-shadow .15s}
+.row:hover{border-color:var(--line2)}
+.row.open{border-color:var(--pl);box-shadow:0 8px 28px rgba(16,24,40,.08)}
+.head{width:100%;border:0;background:none;text-align:left;border-radius:14px;padding:14px 18px;display:grid;grid-template-columns:26px 252px 1fr auto 18px;gap:14px;align-items:center}
+.head>svg{width:22px;height:22px}
+.head .no{font-size:16px;font-weight:500;white-space:nowrap}
+.no mark{background:var(--bad);color:#fff;border-radius:3px;padding:0 1px}
+.say b{font-weight:500;display:block;line-height:1.35}
+.say small{font-size:14px;color:var(--body);display:block;line-height:1.4}
+.bad .say small{color:var(--bad)}.odd .say small{color:var(--odd)}
+.pill{font-size:14px;font-weight:600;border-radius:99px;padding:3px 11px;white-space:nowrap}
+.ok .pill{color:var(--ok);background:#ECFDF3}.odd .pill{color:var(--odd);background:#FEF3E6}.bad .pill{color:var(--bad);background:#FDF0EF}
+.chev{width:12px;height:12px;border:solid var(--quiet);border-width:0 2px 2px 0;transform:rotate(45deg) translate(-3px,-3px);transition:transform .2s}
+.open .chev{transform:rotate(225deg) translate(-3px,-3px)}
+.more{display:grid;grid-template-rows:0fr;visibility:hidden;transition:grid-template-rows .22s ease,visibility .22s}
+.open .more{grid-template-rows:1fr;visibility:visible}
+.more>div{overflow:hidden}
+.in{padding:6px 18px 20px}
+.parts{display:grid;gap:6px;grid-template-columns:var(--cols)}
+.part .chip{display:block;text-align:center;font-size:26px;line-height:54px;border-radius:8px;font-weight:500}
+.part div{border-left:3px solid var(--c);padding:1px 0 1px 9px;margin-top:9px;line-height:1.3}
+.part small{display:block;font-size:13.5px;color:var(--body)}
+.part b{font-weight:600;font-size:15px}
+.k0{--c:#192839}.k1,.k5{--c:#C9CDD4}.k2{--c:#D3B0DB}.k3{--c:#F2BC87}.k4{--c:#864D94}
+.k0 .chip{background:#192839;color:#fff}.k1 .chip,.k5 .chip{background:#E5E7EB}.k2 .chip{background:#E4CEE9}.k3 .chip{background:#FBDABA}.k4 .chip{background:#864D94;color:#fff}
+.part.x{--c:var(--bad)}.part.x .chip{background:var(--bad);color:#fff}.chip u{text-decoration:none;background:#fff;color:var(--bad);border-radius:4px;padding:0 3px;margin:0 2px}.part.x small,.part.x b{color:var(--bad)}
+.note{margin-top:18px;border-radius:10px;padding:13px 16px;display:flex;flex-wrap:wrap;gap:10px 16px;align-items:center;justify-content:space-between}
+.bad .note{background:#FDF0EF}.odd .note{background:#FEF3E6}.ok .note{background:#FAFAFA;color:var(--body)}
+.note .mono{font-weight:600;color:var(--ink)}
+.end{margin-top:26px;color:var(--body);font-size:15px}
+@media(max-width:860px){.head{grid-template-columns:26px 1fr auto 18px;row-gap:5px}.head .say{grid-column:2/5;grid-row:2}.head .pill{grid-column:3;grid-row:1}.head .chev{grid-column:4;grid-row:1}.part .chip{font-size:20px;line-height:46px}}
+@media(max-width:640px){.wrap{padding:0 16px}.private{display:none}.hero{padding:28px 0 30px}h1{font-size:29px}.hero p{font-size:16px}.box{margin-top:20px}textarea{height:120px;padding:13px 15px;font-size:16px}.foot{padding-left:15px}.foot .btn{padding:0 14px}main{padding-top:20px}
+.sum{gap:7px}.sum button{display:block;padding:10px 4px;text-align:center}.sum svg{display:none}.sum strong{font-size:23px;display:block}.sum span{font-size:13.5px}.hint span{display:none}.hint{justify-content:flex-end;margin-bottom:2px}.bar{margin:12px 0 10px}
+.head{padding:14px;gap:6px 11px;grid-template-columns:24px 1fr 18px}.head .say{grid-column:2/4}.head .pill{grid-column:2;grid-row:3;justify-self:start}.head .chev{grid-column:3}.head .no{font-size:15.5px}
+.in{padding:4px 14px 16px}.parts{grid-template-columns:1fr!important;gap:7px}.part{display:grid;grid-template-columns:104px 1fr;gap:12px;align-items:center}.part .chip{line-height:40px;font-size:18px}.part div{margin:0}.note .btn{width:100%}}
+@media(prefers-reduced-motion:reduce){*{transition:none!important}}
+</style>
+</head>
+<body>
+<div class="preview">Design preview. The results below are samples, and the Check and Upload buttons do not work yet.</div>
+<header><div class="wrap"><span class="logo">CIN checker</span><span class="private">Runs in your browser. Your list is not uploaded.</span></div></header>
+<section class="hero"><div class="wrap">
+<h1>Check any CIN or LLPIN, <em>line by line.</em></h1>
+<p>Paste a list and see what each number means, and what is wrong.</p>
+<div class="box"><textarea class="mono" aria-label="CINs and LLPINs, one per line" spellcheck="false"></textarea>
+<div class="foot"><span>6 numbers</span><div><button class="btn alt">Upload file</button><button class="btn">Check</button></div></div></div>
+</div></section>
+<main><div class="wrap">
+<div class="sum" role="group" aria-label="Filter results"></div>
+<div class="bar" aria-hidden="true"></div>
+<div class="hint"><span>Click any row to see what each part means.</span><button class="link" id="all">Open all</button></div>
+<div id="list"></div>
+<p class="end">We check the format. This does not confirm that a company exists or is active.</p>
+</div></main>
+<script>
+const I={all:'',ok:'<svg viewBox="0 0 16 16" aria-hidden="true"><circle cx="8" cy="8" r="8" fill="#15803D"/><path d="M4.6 8.3l2.3 2.3 4.5-4.9" stroke="#fff" stroke-width="1.7" fill="none"/></svg>',odd:'<svg viewBox="0 0 16 16" aria-hidden="true"><path d="M8 .8l7.6 14H.4z" fill="#E07000"/><path d="M8 5.6v4.2M8 11.4v1.5" stroke="#fff" stroke-width="1.6"/></svg>',bad:'<svg viewBox="0 0 16 16" aria-hidden="true"><path d="M4.7 0h6.6L16 4.7v6.6L11.3 16H4.7L0 11.3V4.7z" fill="#B3261E"/><path d="M5.2 5.2l5.6 5.6M10.8 5.2l-5.6 5.6" stroke="#fff" stroke-width="1.7"/></svg>'};
+const W={all:'All',ok:'Valid',odd:'Unusual',bad:'Not valid'},L=['Listing','Industry code','State','Year started','Company type','Registration no.'];
+const R=[
+{n:'L17110MH1973PLC019786',s:'ok',t:'Public limited company in Maharashtra',d:'Listed, started in 1973',m:['Listed','17110','Maharashtra','1973','Public limited','019786'],note:'All six parts follow the rules.'},
+{n:'U72200TG2O14PTC093412',s:'bad',x:3,t:'Private limited company in Telangana',d:'Character 10 is the letter O. Did you mean zero?',m:['Unlisted','72200','Telangana','Not a year','Private limited','093412'],fix:'U72200TG2014PTC093412'},
+{n:'U72900KA1995OPC018250',s:'odd',t:'One person company in Karnataka',d:'Started in 1995, but this type began in 2014',m:['Unlisted','72900','Karnataka','1995','One person company','018250'],note:'The format is correct. One person companies began in 2014, so an earlier year is possible only if the company converted later.'},
+{n:'ADE-0199',s:'ok',t:'Limited liability partnership (LLP)',d:'An LLPIN does not include state, year or listing',m:['Batch','Position in the batch'],note:'An LLPIN only identifies the LLP. State, year and listing are not part of it.'},
+{n:'L74899DL1993GOI054155',s:'ok',t:'Central government company in Delhi',d:'Listed, started in 1993',m:['Listed','74899','Delhi','1993','Central government','054155'],note:'All six parts follow the rules.'},
+{n:'U63120WR2026PTC295499',s:'ok',t:'Private limited company in West Bengal',d:'Unlisted, started in 2026',m:['Unlisted','63120','West Bengal','2026','Private limited','295499'],note:'WR is a new West Bengal code, used since February 2026.'}];
+const cut=n=>n.length==21?[n[0],n.slice(1,6),n.slice(6,8),n.slice(8,12),n.slice(12,15),n.slice(15)]:n.split('-');
+const $=q=>document.querySelector(q),count=k=>k=='all'?R.length:R.filter(r=>r.s==k).length;
+$('textarea').value=R.map(r=>r.n).join('\n');
+$('.sum').innerHTML=Object.keys(W).map(k=>`<button data-k="${k}" aria-pressed="${k=='all'}"><strong>${count(k)}</strong><span>${W[k]}</span>${I[k]}</button>`).join('');
+$('.bar').innerHTML=[['ok','#15803D'],['odd','#E07000'],['bad','#B3261E']].map(([k,c])=>`<i style="flex:${count(k)};background:${c}"></i>`).join('');
+$('#list').innerHTML=R.map((r,i)=>{const p=cut(r.n),llp=p.length==2,no=r.x?r.n.replace('2O','2<mark>O</mark>'):r.n;
+return `<article class="row ${r.s}${i==1?' open':''}" data-s="${r.s}"><button class="head" aria-expanded="${i==1}" aria-controls="m${i}">${I[r.s]}<span class="no mono">${no}</span><span class="say"><b>${r.t}</b><small>${r.d}</small></span><span class="pill">${W[r.s]}</span><span class="chev"></span></button>
+<div class="more" id="m${i}"><div><div class="in"><div class="parts" style="--cols:${llp?'150px 190px':'.75fr 1.35fr 1.2fr 1.15fr 1.35fr 1.5fr'}">${p.map((c,j)=>`<div class="part k${llp?[2,1][j]:j}${r.x===j?' x':''}"><span class="chip mono">${r.x===j?c.replace("O","<u>O</u>"):c}</span><div><small>${llp?['Letters','Digits'][j]:L[j]}</small><b>${r.m[j]}</b></div></div>`).join('')}</div>
+<div class="note">${r.fix?`<span>Did you mean <span class="mono">${r.fix}</span>? Check it against the original document.</span><button class="btn alt copy" data-c="${r.fix}">Copy this number</button>`:r.note}</div></div></div></div></article>`}).join('');
+const set=(a,o)=>{a.classList.toggle('open',o);a.querySelector('.head').setAttribute('aria-expanded',o)};
+const sync=()=>$('#all').textContent=[...document.querySelectorAll('.row:not([hidden])')].every(a=>a.classList.contains('open'))?'Close all':'Open all';
+document.addEventListener('click',async e=>{const h=e.target.closest('.head'),f=e.target.closest('.sum button'),c=e.target.closest('.copy');
+if(h){const a=h.parentNode;set(a,!a.classList.contains('open'));sync()}
+if(f){document.querySelectorAll('.sum button').forEach(b=>b.setAttribute('aria-pressed',b==f));document.querySelectorAll('.row').forEach(a=>a.hidden=f.dataset.k!='all'&&a.dataset.s!=f.dataset.k);sync()}
+if(e.target.id=='all'){const o=e.target.textContent=='Open all';document.querySelectorAll('.row:not([hidden])').forEach(a=>set(a,o));sync()}
+if(c){try{await navigator.clipboard.writeText(c.dataset.c);c.textContent='Copied'}catch{c.textContent='Could not copy'}setTimeout(()=>c.textContent='Copy this number',1600)}});
+</script>
+</body></html>

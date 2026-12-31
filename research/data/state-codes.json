@@ -1,0 +1,350 @@
+{
+  "checkedOn": "2026-12-29",
+  "note": "Characters 7-8 of a CIN. Several codes can mean the same state.",
+  "codes": [
+    {
+      "code": "AN",
+      "state": "Andaman and Nicobar Islands",
+      "status": "current",
+      "note": "",
+      "realExample": "U74999AN1988SGC000028"
+    },
+    {
+      "code": "AP",
+      "state": "Andhra Pradesh",
+      "status": "current",
+      "note": "Telangana companies also carried AP before June 2014",
+      "realExample": "U72200AP2014FTC095196"
+    },
+    {
+      "code": "AR",
+      "state": "Arunachal Pradesh",
+      "status": "current",
+      "note": "",
+      "realExample": ""
+    },
+    {
+      "code": "AS",
+      "state": "Assam",
+      "status": "current",
+      "note": "",
+      "realExample": "U72900AS2018FTC018416"
+    },
+    {
+      "code": "BR",
+      "state": "Bihar",
+      "status": "current",
+      "note": "",
+      "realExample": "U72900BR2021FTC052452"
+    },
+    {
+      "code": "CH",
+      "state": "Chandigarh",
+      "status": "current",
+      "note": "Not Chhattisgarh (that is CT)",
+      "realExample": "U72900CH2013FTC034571"
+    },
+    {
+      "code": "CT",
+      "state": "Chhattisgarh",
+      "status": "current",
+      "note": "Some guides print CG, but real CINs use CT",
+      "realExample": "U58200CT2024PTC015774"
+    },
+    {
+      "code": "DC",
+      "state": "Delhi",
+      "status": "new-2026",
+      "note": "ROC Delhi-II (central, west and north side districts)",
+      "realExample": "U96906DC2026PTC477484"
+    },
+    {
+      "code": "DD",
+      "state": "Daman and Diu",
+      "status": "current",
+      "note": "Now part of the merged territory of Dadra and Nagar Haveli and Daman and Diu",
+      "realExample": "U74900DD2010PTC004679"
+    },
+    {
+      "code": "DL",
+      "state": "Delhi",
+      "status": "current",
+      "note": "",
+      "realExample": "U72900DL2017FTC324034"
+    },
+    {
+      "code": "DN",
+      "state": "Dadra and Nagar Haveli",
+      "status": "current",
+      "note": "Now part of the merged territory of Dadra and Nagar Haveli and Daman and Diu",
+      "realExample": "U93090DN2018PLC005538"
+    },
+    {
+      "code": "GA",
+      "state": "Goa",
+      "status": "current",
+      "note": "",
+      "realExample": "U72900GA2011FTC006810"
+    },
+    {
+      "code": "GJ",
+      "state": "Gujarat",
+      "status": "current",
+      "note": "",
+      "realExample": "U72900GJ2018FTC104664"
+    },
+    {
+      "code": "HP",
+      "state": "Himachal Pradesh",
+      "status": "current",
+      "note": "",
+      "realExample": "U51909HP2019FTC007707"
+    },
+    {
+      "code": "HR",
+      "state": "Haryana",
+      "status": "current",
+      "note": "ROC office was Delhi until February 2026, but the code was already HR",
+      "realExample": "U31905HR2020FTC085259"
+    },
+    {
+      "code": "JH",
+      "state": "Jharkhand",
+      "status": "current",
+      "note": "",
+      "realExample": "U72200JH2016FTC003660"
+    },
+    {
+      "code": "JK",
+      "state": "Jammu and Kashmir",
+      "status": "current",
+      "note": "Some Ladakh companies carry JK too",
+      "realExample": "U74999JK2017FTC010016"
+    },
+    {
+      "code": "KA",
+      "state": "Karnataka",
+      "status": "current",
+      "note": "",
+      "realExample": "U72200KA2013FTC069431"
+    },
+    {
+      "code": "KL",
+      "state": "Kerala",
+      "status": "current",
+      "note": "KL, not KE",
+      "realExample": "U72900KL2014FTC036915"
+    },
+    {
+      "code": "LD",
+      "state": "Lakshadweep",
+      "status": "current",
+      "note": "",
+      "realExample": "U93000LD2018GOI024314"
+    },
+    {
+      "code": "LH",
+      "state": "Ladakh",
+      "status": "current",
+      "note": "LH, not LA",
+      "realExample": "U15490LH2022PTC011306"
+    },
+    {
+      "code": "ME",
+      "state": "Maharashtra",
+      "status": "new-2026",
+      "note": "ROC Nagpur (Vidarbha and part of Marathwada). Not Meghalaya (that is ML)",
+      "realExample": "U86100ME2026PTC476155"
+    },
+    {
+      "code": "MH",
+      "state": "Maharashtra",
+      "status": "current",
+      "note": "",
+      "realExample": "L17110MH1973PLC019786"
+    },
+    {
+      "code": "ML",
+      "state": "Meghalaya",
+      "status": "current",
+      "note": "",
+      "realExample": "U01116ML2009FTC008357"
+    },
+    {
+      "code": "MN",
+      "state": "Manipur",
+      "status": "current",
+      "note": "",
+      "realExample": "U74140MN2019FTC013900"
+    },
+    {
+      "code": "MP",
+      "state": "Madhya Pradesh",
+      "status": "current",
+      "note": "",
+      "realExample": "U51909MP2021FTC057207"
+    },
+    {
+      "code": "MR",
+      "state": "Maharashtra",
+      "status": "new-2026",
+      "note": "ROC Mumbai-II, at Navi Mumbai",
+      "realExample": "U62020MR2026PTC474929"
+    },
+    {
+      "code": "MZ",
+      "state": "Mizoram",
+      "status": "current",
+      "note": "",
+      "realExample": "U01114MZ2018PTC013312"
+    },
+    {
+      "code": "NL",
+      "state": "Nagaland",
+      "status": "current",
+      "note": "",
+      "realExample": ""
+    },
+    {
+      "code": "OD",
+      "state": "Odisha",
+      "status": "current",
+      "note": "Newer code. Older companies carry OR",
+      "realExample": "U85490OD2025PTC047974"
+    },
+    {
+      "code": "OR",
+      "state": "Odisha",
+      "status": "older",
+      "note": "Older code. Newer companies carry OD",
+      "realExample": "U72900OR2019FTC031336"
+    },
+    {
+      "code": "PB",
+      "state": "Punjab",
+      "status": "current",
+      "note": "",
+      "realExample": "U72900PB2016FTC045607"
+    },
+    {
+      "code": "PN",
+      "state": "Maharashtra",
+      "status": "current",
+      "note": "ROC Pune",
+      "realExample": "U72100PN2015FTC154835"
+    },
+    {
+      "code": "PY",
+      "state": "Puducherry",
+      "status": "current",
+      "note": "",
+      "realExample": "U74999PY2021FTC008758"
+    },
+    {
+      "code": "RJ",
+      "state": "Rajasthan",
+      "status": "current",
+      "note": "",
+      "realExample": "U35990RJ2011FTC048807"
+    },
+    {
+      "code": "SK",
+      "state": "Sikkim",
+      "status": "current",
+      "note": "Some Sikkim companies are reported to carry WB",
+      "realExample": ""
+    },
+    {
+      "code": "TG",
+      "state": "Telangana",
+      "status": "older",
+      "note": "Used from June 2014. Newer companies carry TS",
+      "realExample": "U45309TG2020FTC143537"
+    },
+    {
+      "code": "TN",
+      "state": "Tamil Nadu",
+      "status": "current",
+      "note": "",
+      "realExample": "U72900TN2013FTC093178"
+    },
+    {
+      "code": "TR",
+      "state": "Tripura",
+      "status": "current",
+      "note": "",
+      "realExample": ""
+    },
+    {
+      "code": "TS",
+      "state": "Telangana",
+      "status": "current",
+      "note": "Newer code, seen on companies from 2024 to 2026",
+      "realExample": "U62011TS2026PTC214000"
+    },
+    {
+      "code": "TZ",
+      "state": "Tamil Nadu",
+      "status": "current",
+      "note": "ROC Coimbatore",
+      "realExample": "U31904TZ2019FTC032194"
+    },
+    {
+      "code": "UP",
+      "state": "Uttar Pradesh",
+      "status": "current",
+      "note": "",
+      "realExample": "U92490UP2020FTC135767"
+    },
+    {
+      "code": "UR",
+      "state": "Uttarakhand",
+      "status": "older",
+      "note": "Older code. Newer companies carry UT",
+      "realExample": "U92490UR2020FTC011851"
+    },
+    {
+      "code": "UT",
+      "state": "Uttarakhand",
+      "status": "current",
+      "note": "Newer code, seen on companies from 2023 on",
+      "realExample": "U41000UT2025PTC018905"
+    },
+    {
+      "code": "UW",
+      "state": "Uttar Pradesh",
+      "status": "new-2026",
+      "note": "ROC Uttar Pradesh-II, at Noida",
+      "realExample": "U62013UW2026PTC256693"
+    },
+    {
+      "code": "WB",
+      "state": "West Bengal",
+      "status": "current",
+      "note": "",
+      "realExample": "U74999WB2013FTC192574"
+    },
+    {
+      "code": "WR",
+      "state": "West Bengal",
+      "status": "new-2026",
+      "note": "ROC Kolkata-II (West Bengal outside Kolkata district)",
+      "realExample": "U62090WR2026PTC292761"
+    }
+  ],
+  "commonMistakes": {
+    "CG": [
+      "CT"
+    ],
+    "UK": [
+      "UR",
+      "UT"
+    ],
+    "LA": [
+      "LH"
+    ],
+    "KE": [
+      "KL"
+    ]
+  }
+}

@@ -1,0 +1,126 @@
+{
+  "checkedOn": "2026-12-29",
+  "note": "Characters 13-15 of a CIN.",
+  "codes": [
+    {
+      "code": "PTC",
+      "label": "Private limited company",
+      "legalForm": "private",
+      "government": "no",
+      "note": "",
+      "confidence": "high",
+      "realExample": "U72900KA2008PTC046374",
+      "short": "Private limited company"
+    },
+    {
+      "code": "PLC",
+      "label": "Public limited company",
+      "legalForm": "public",
+      "government": "no",
+      "note": "Public does not mean listed. Look at the first letter for that",
+      "confidence": "high",
+      "realExample": "L17110MH1973PLC019786",
+      "short": "Public limited company"
+    },
+    {
+      "code": "OPC",
+      "label": "One person company",
+      "legalForm": "private",
+      "government": "no",
+      "note": "One member. A kind of private company",
+      "confidence": "high",
+      "realExample": "U68100OD2025OPC048472",
+      "short": "One person company"
+    },
+    {
+      "code": "NPL",
+      "label": "Not-for-profit company (Section 8)",
+      "legalForm": "not shown",
+      "government": "no",
+      "note": "Licensed under Section 8, or Section 25 of the older 1956 Act",
+      "confidence": "high",
+      "realExample": "U91990DL1920NPL008223",
+      "short": "Not-for-profit company"
+    },
+    {
+      "code": "GOI",
+      "label": "Central government company",
+      "legalForm": "not shown",
+      "government": "yes",
+      "note": "Can be public or private in legal form. The code does not say which",
+      "confidence": "high",
+      "realExample": "L74899DL1993GOI054155",
+      "short": "Central government company"
+    },
+    {
+      "code": "SGC",
+      "label": "State government company",
+      "legalForm": "not shown",
+      "government": "yes",
+      "note": "Also used for union territory companies",
+      "confidence": "high",
+      "realExample": "U74999TN1971SGC005967",
+      "short": "State government company"
+    },
+    {
+      "code": "FTC",
+      "label": "Private company, subsidiary of a foreign company",
+      "legalForm": "private",
+      "government": "no",
+      "note": "An Indian company with a foreign parent, not a foreign branch",
+      "confidence": "high",
+      "realExample": "U72900DL2017FTC324034",
+      "short": "Private company with a foreign parent"
+    },
+    {
+      "code": "FLC",
+      "label": "Financial lease company (public)",
+      "legalForm": "public",
+      "government": "no",
+      "note": "Sources disagree: some say public subsidiary of a foreign company. Very rare",
+      "confidence": "low",
+      "realExample": "",
+      "short": "Financial lease company"
+    },
+    {
+      "code": "GAP",
+      "label": "Public company limited by guarantee (association)",
+      "legalForm": "public",
+      "government": "no",
+      "note": "Often printed as General Association Public",
+      "confidence": "medium",
+      "realExample": "U91110JH1935GAP000071",
+      "short": "Public guarantee company"
+    },
+    {
+      "code": "GAT",
+      "label": "Private company limited by guarantee (association)",
+      "legalForm": "private",
+      "government": "no",
+      "note": "Often printed as General Association Private",
+      "confidence": "medium",
+      "realExample": "",
+      "short": "Private guarantee company"
+    },
+    {
+      "code": "ULL",
+      "label": "Public company with unlimited liability",
+      "legalForm": "public",
+      "government": "no",
+      "note": "Very rare",
+      "confidence": "medium",
+      "realExample": "",
+      "short": "Public unlimited company"
+    },
+    {
+      "code": "ULT",
+      "label": "Private company with unlimited liability",
+      "legalForm": "private",
+      "government": "no",
+      "note": "Rare",
+      "confidence": "high",
+      "realExample": "U21012KA1995ULT018250",
+      "short": "Private unlimited company"
+    }
+  ]
+}

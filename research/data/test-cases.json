@@ -1,0 +1,586 @@
+{
+ "note": "expect: valid, warning (right format but unusual), invalid, ignore, other-id. realNumber=true means seen in a public source; the rest are made up for testing.",
+ "cases": [
+  {
+   "input": "U74999AN1988SGC000028",
+   "expect": "valid",
+   "problem": "",
+   "why": "AN = Andaman and Nicobar Islands",
+   "realNumber": true
+  },
+  {
+   "input": "U72200AP2014FTC095196",
+   "expect": "valid",
+   "problem": "",
+   "why": "AP = Andhra Pradesh",
+   "realNumber": true
+  },
+  {
+   "input": "U72900AS2018FTC018416",
+   "expect": "valid",
+   "problem": "",
+   "why": "AS = Assam",
+   "realNumber": true
+  },
+  {
+   "input": "U72900BR2021FTC052452",
+   "expect": "valid",
+   "problem": "",
+   "why": "BR = Bihar",
+   "realNumber": true
+  },
+  {
+   "input": "U72900CH2013FTC034571",
+   "expect": "valid",
+   "problem": "",
+   "why": "CH = Chandigarh",
+   "realNumber": true
+  },
+  {
+   "input": "U58200CT2024PTC015774",
+   "expect": "valid",
+   "problem": "",
+   "why": "CT = Chhattisgarh",
+   "realNumber": true
+  },
+  {
+   "input": "U96906DC2026PTC477484",
+   "expect": "valid",
+   "problem": "",
+   "why": "DC = Delhi",
+   "realNumber": true
+  },
+  {
+   "input": "U74900DD2010PTC004679",
+   "expect": "valid",
+   "problem": "",
+   "why": "DD = Daman and Diu",
+   "realNumber": true
+  },
+  {
+   "input": "U72900DL2017FTC324034",
+   "expect": "valid",
+   "problem": "",
+   "why": "DL = Delhi",
+   "realNumber": true
+  },
+  {
+   "input": "U93090DN2018PLC005538",
+   "expect": "valid",
+   "problem": "",
+   "why": "DN = Dadra and Nagar Haveli",
+   "realNumber": true
+  },
+  {
+   "input": "U72900GA2011FTC006810",
+   "expect": "valid",
+   "problem": "",
+   "why": "GA = Goa",
+   "realNumber": true
+  },
+  {
+   "input": "U72900GJ2018FTC104664",
+   "expect": "valid",
+   "problem": "",
+   "why": "GJ = Gujarat",
+   "realNumber": true
+  },
+  {
+   "input": "U51909HP2019FTC007707",
+   "expect": "valid",
+   "problem": "",
+   "why": "HP = Himachal Pradesh",
+   "realNumber": true
+  },
+  {
+   "input": "U31905HR2020FTC085259",
+   "expect": "valid",
+   "problem": "",
+   "why": "HR = Haryana",
+   "realNumber": true
+  },
+  {
+   "input": "U72200JH2016FTC003660",
+   "expect": "valid",
+   "problem": "",
+   "why": "JH = Jharkhand",
+   "realNumber": true
+  },
+  {
+   "input": "U74999JK2017FTC010016",
+   "expect": "valid",
+   "problem": "",
+   "why": "JK = Jammu and Kashmir",
+   "realNumber": true
+  },
+  {
+   "input": "U72200KA2013FTC069431",
+   "expect": "valid",
+   "problem": "",
+   "why": "KA = Karnataka",
+   "realNumber": true
+  },
+  {
+   "input": "U72900KL2014FTC036915",
+   "expect": "valid",
+   "problem": "",
+   "why": "KL = Kerala",
+   "realNumber": true
+  },
+  {
+   "input": "U93000LD2018GOI024314",
+   "expect": "valid",
+   "problem": "",
+   "why": "LD = Lakshadweep",
+   "realNumber": true
+  },
+  {
+   "input": "U15490LH2022PTC011306",
+   "expect": "valid",
+   "problem": "",
+   "why": "LH = Ladakh",
+   "realNumber": true
+  },
+  {
+   "input": "U86100ME2026PTC476155",
+   "expect": "valid",
+   "problem": "",
+   "why": "ME = Maharashtra",
+   "realNumber": true
+  },
+  {
+   "input": "L17110MH1973PLC019786",
+   "expect": "valid",
+   "problem": "",
+   "why": "MH = Maharashtra",
+   "realNumber": true
+  },
+  {
+   "input": "U01116ML2009FTC008357",
+   "expect": "valid",
+   "problem": "",
+   "why": "ML = Meghalaya",
+   "realNumber": true
+  },
+  {
+   "input": "U74140MN2019FTC013900",
+   "expect": "valid",
+   "problem": "",
+   "why": "MN = Manipur",
+   "realNumber": true
+  },
+  {
+   "input": "U51909MP2021FTC057207",
+   "expect": "valid",
+   "problem": "",
+   "why": "MP = Madhya Pradesh",
+   "realNumber": true
+  },
+  {
+   "input": "U62020MR2026PTC474929",
+   "expect": "valid",
+   "problem": "",
+   "why": "MR = Maharashtra",
+   "realNumber": true
+  },
+  {
+   "input": "U01114MZ2018PTC013312",
+   "expect": "valid",
+   "problem": "",
+   "why": "MZ = Mizoram",
+   "realNumber": true
+  },
+  {
+   "input": "U85490OD2025PTC047974",
+   "expect": "valid",
+   "problem": "",
+   "why": "OD = Odisha",
+   "realNumber": true
+  },
+  {
+   "input": "U72900OR2019FTC031336",
+   "expect": "valid",
+   "problem": "",
+   "why": "OR = Odisha",
+   "realNumber": true
+  },
+  {
+   "input": "U72900PB2016FTC045607",
+   "expect": "valid",
+   "problem": "",
+   "why": "PB = Punjab",
+   "realNumber": true
+  },
+  {
+   "input": "U72100PN2015FTC154835",
+   "expect": "valid",
+   "problem": "",
+   "why": "PN = Maharashtra",
+   "realNumber": true
+  },
+  {
+   "input": "U74999PY2021FTC008758",
+   "expect": "valid",
+   "problem": "",
+   "why": "PY = Puducherry",
+   "realNumber": true
+  },
+  {
+   "input": "U35990RJ2011FTC048807",
+   "expect": "valid",
+   "problem": "",
+   "why": "RJ = Rajasthan",
+   "realNumber": true
+  },
+  {
+   "input": "U45309TG2020FTC143537",
+   "expect": "valid",
+   "problem": "",
+   "why": "TG = Telangana",
+   "realNumber": true
+  },
+  {
+   "input": "U72900TN2013FTC093178",
+   "expect": "valid",
+   "problem": "",
+   "why": "TN = Tamil Nadu",
+   "realNumber": true
+  },
+  {
+   "input": "U62011TS2026PTC214000",
+   "expect": "valid",
+   "problem": "",
+   "why": "TS = Telangana",
+   "realNumber": true
+  },
+  {
+   "input": "U31904TZ2019FTC032194",
+   "expect": "valid",
+   "problem": "",
+   "why": "TZ = Tamil Nadu",
+   "realNumber": true
+  },
+  {
+   "input": "U92490UP2020FTC135767",
+   "expect": "valid",
+   "problem": "",
+   "why": "UP = Uttar Pradesh",
+   "realNumber": true
+  },
+  {
+   "input": "U92490UR2020FTC011851",
+   "expect": "valid",
+   "problem": "",
+   "why": "UR = Uttarakhand",
+   "realNumber": true
+  },
+  {
+   "input": "U41000UT2025PTC018905",
+   "expect": "valid",
+   "problem": "",
+   "why": "UT = Uttarakhand",
+   "realNumber": true
+  },
+  {
+   "input": "U62013UW2026PTC256693",
+   "expect": "valid",
+   "problem": "",
+   "why": "UW = Uttar Pradesh",
+   "realNumber": true
+  },
+  {
+   "input": "U74999WB2013FTC192574",
+   "expect": "valid",
+   "problem": "",
+   "why": "WB = West Bengal",
+   "realNumber": true
+  },
+  {
+   "input": "U62090WR2026PTC292761",
+   "expect": "valid",
+   "problem": "",
+   "why": "WR = West Bengal",
+   "realNumber": true
+  },
+  {
+   "input": "U72900KA2008PTC046374",
+   "expect": "valid",
+   "problem": "",
+   "why": "PTC = Private limited company",
+   "realNumber": true
+  },
+  {
+   "input": "U68100OD2025OPC048472",
+   "expect": "valid",
+   "problem": "",
+   "why": "OPC = One person company",
+   "realNumber": true
+  },
+  {
+   "input": "U91990DL1920NPL008223",
+   "expect": "valid",
+   "problem": "",
+   "why": "NPL = Not-for-profit company (Section 8)",
+   "realNumber": true
+  },
+  {
+   "input": "L74899DL1993GOI054155",
+   "expect": "valid",
+   "problem": "",
+   "why": "GOI = Central government company",
+   "realNumber": true
+  },
+  {
+   "input": "U74999TN1971SGC005967",
+   "expect": "valid",
+   "problem": "",
+   "why": "SGC = State government company",
+   "realNumber": true
+  },
+  {
+   "input": "U91110JH1935GAP000071",
+   "expect": "valid",
+   "problem": "",
+   "why": "GAP = Public company limited by guarantee (association)",
+   "realNumber": true
+  },
+  {
+   "input": "U21012KA1995ULT018250",
+   "expect": "valid",
+   "problem": "",
+   "why": "ULT = Private company with unlimited liability",
+   "realNumber": true
+  },
+  {
+   "input": "L99999MH1863PLC000002",
+   "expect": "valid",
+   "problem": "",
+   "why": "Very old company, and 99999 is a catch-all activity code",
+   "realNumber": true
+  },
+  {
+   "input": "U93090MH1937FTC291521",
+   "expect": "valid",
+   "problem": "",
+   "why": "Registration number is far too high for 1937. Still a real company",
+   "realNumber": true
+  },
+  {
+   "input": "U70109AN2009PTC005526",
+   "expect": "valid",
+   "problem": "",
+   "why": "Plain private company from a small territory",
+   "realNumber": true
+  },
+  {
+   "input": "AAA-1234",
+   "expect": "valid",
+   "problem": "",
+   "why": "LLPIN example from the brief",
+   "realNumber": false
+  },
+  {
+   "input": "ADE-0199",
+   "expect": "valid",
+   "problem": "",
+   "why": "LLP registered November 2026",
+   "realNumber": true
+  },
+  {
+   "input": "ACA-7404",
+   "expect": "valid",
+   "problem": "",
+   "why": "LLPIN printed in the 2026 Gazette",
+   "realNumber": true
+  },
+  {
+   "input": "aab1234",
+   "expect": "valid",
+   "problem": "",
+   "why": "LLPIN without hyphen and in small letters",
+   "realNumber": false
+  },
+  {
+   "input": "l17110mh1973plc019786",
+   "expect": "valid",
+   "problem": "",
+   "why": "Small letters",
+   "realNumber": false
+  },
+  {
+   "input": "  L17110 MH1973 PLC019786 ",
+   "expect": "valid",
+   "problem": "",
+   "why": "Extra spaces",
+   "realNumber": false
+  },
+  {
+   "input": "CIN: L17110MH1973PLC019786",
+   "expect": "valid",
+   "problem": "",
+   "why": "Label pasted along with the number",
+   "realNumber": false
+  },
+  {
+   "input": "U72900KA1995OPC018250",
+   "expect": "warning",
+   "problem": "type",
+   "why": "One person companies began in 2014. Older year is possible only after a conversion",
+   "realNumber": false
+  },
+  {
+   "input": "L72900KA2015PTC018250",
+   "expect": "warning",
+   "problem": "listing",
+   "why": "Private company marked listed. Unusual, not impossible",
+   "realNumber": false
+  },
+  {
+   "input": "U72900KA2015PTC000000",
+   "expect": "warning",
+   "problem": "registration",
+   "why": "Registration number is all zeros",
+   "realNumber": false
+  },
+  {
+   "input": "ZZZ-9999",
+   "expect": "warning",
+   "problem": "llpin",
+   "why": "Right shape, but the series has only reached about ADE",
+   "realNumber": false
+  },
+  {
+   "input": "",
+   "expect": "ignore",
+   "problem": "",
+   "why": "Empty line",
+   "realNumber": false
+  },
+  {
+   "input": "L17110MH1973PLC01978",
+   "expect": "invalid",
+   "problem": "length",
+   "why": "20 characters",
+   "realNumber": false
+  },
+  {
+   "input": "L17110MH1973PLC0197866",
+   "expect": "invalid",
+   "problem": "length",
+   "why": "22 characters",
+   "realNumber": false
+  },
+  {
+   "input": "X17110MH1973PLC019786",
+   "expect": "invalid",
+   "problem": "listing",
+   "why": "Must start with L or U",
+   "realNumber": false
+  },
+  {
+   "input": "L1711OMH1973PLC019786",
+   "expect": "invalid",
+   "problem": "industry",
+   "why": "Letter O in place of zero",
+   "realNumber": false
+  },
+  {
+   "input": "L17110XX1973PLC019786",
+   "expect": "invalid",
+   "problem": "state",
+   "why": "No such code",
+   "realNumber": false
+  },
+  {
+   "input": "U58200CG2024PTC015774",
+   "expect": "invalid",
+   "problem": "state",
+   "why": "CG is a common mistake for CT",
+   "realNumber": false
+  },
+  {
+   "input": "L17110MH2099PLC019786",
+   "expect": "invalid",
+   "problem": "year",
+   "why": "Future year",
+   "realNumber": false
+  },
+  {
+   "input": "U99999MH9999PLC000198",
+   "expect": "invalid",
+   "problem": "year",
+   "why": "Junk record that appears in a public directory",
+   "realNumber": false
+  },
+  {
+   "input": "L17110MH1773PLC019786",
+   "expect": "invalid",
+   "problem": "year",
+   "why": "Before company registration existed in India",
+   "realNumber": false
+  },
+  {
+   "input": "L17110MH1973ABC019786",
+   "expect": "invalid",
+   "problem": "type",
+   "why": "No such type",
+   "realNumber": false
+  },
+  {
+   "input": "L17110MH1973PLC01978A",
+   "expect": "invalid",
+   "problem": "registration",
+   "why": "Letter in the registration number",
+   "realNumber": false
+  },
+  {
+   "input": "AA-12345",
+   "expect": "invalid",
+   "problem": "llpin",
+   "why": "Two letters and five digits",
+   "realNumber": false
+  },
+  {
+   "input": "AAA-123",
+   "expect": "invalid",
+   "problem": "llpin",
+   "why": "One digit short",
+   "realNumber": false
+  },
+  {
+   "input": "AAA-12B4",
+   "expect": "invalid",
+   "problem": "llpin",
+   "why": "Letter among the digits",
+   "realNumber": false
+  },
+  {
+   "input": "F01234",
+   "expect": "other-id",
+   "problem": "",
+   "why": "Looks like a foreign company number (FCRN)",
+   "realNumber": false
+  },
+  {
+   "input": "27ABCDE1234F1Z5",
+   "expect": "other-id",
+   "problem": "",
+   "why": "Shaped like a GSTIN (15 characters)",
+   "realNumber": false
+  },
+  {
+   "input": "ABCDE1234F",
+   "expect": "other-id",
+   "problem": "",
+   "why": "Shaped like a PAN (10 characters)",
+   "realNumber": false
+  },
+  {
+   "input": "Reliance Industries Limited",
+   "expect": "invalid",
+   "problem": "unrecognised",
+   "why": "A name, not a number",
+   "realNumber": false
+  }
+ ]
+}

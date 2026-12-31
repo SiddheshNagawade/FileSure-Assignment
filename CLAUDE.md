@@ -1,0 +1,29 @@
+# FileSure CIN checker: start here
+
+Take-home project for FileSure. Build a web page where someone pastes CINs and LLPINs, one per line, and sees what each one means. Due **Friday 1 January 2027, 11:59 pm India time**.
+
+**Stage (31 Dec 2026):** stage 1 (paste, check, results, fix button) is built and tested, waiting for the user's feedback. Next is stage 2, file uploads. Not online yet.
+
+## Read only what the task needs
+| Need | File |
+|---|---|
+| What FileSure asked for, scoring, what to send | `research/01-assignment-brief.md` |
+| CIN structure, LLPIN structure | `research/02-cin-format.md`, `research/05-llpin-format.md` |
+| State codes, company types | `research/03-state-codes.md`, `research/04-company-types.md` |
+| What to reject, warn about or accept | `research/06-edge-cases-and-rules.md` |
+| Sources, and what is still uncertain | `research/07-sources-and-confidence.md` |
+| What the user has decided, and what is still open | `research/08-product-decisions.md` |
+| Stages, users and tool choices | `research/09-build-plan.md` |
+| Colours, font and look | `design/style-guide.md` |
+| The page | `index.html`, `css/style.css`, `js/page.js` |
+| The checking rules in code | `js/checker.js` |
+| Tests, run with `node tests/run-tests.js` | `tests/run-tests.js` |
+| Local preview settings | `.claude/launch.json` |
+| Lists for the code to use | `research/data/*.json` |
+
+## Rules
+- Keep every project file in this folder, in the right subfolder. No loose or duplicate files. Update this map when a file is added.
+- Code lists live in `research/data/*.json`. If a list changes, run `node tools/make-lists.js` to rebuild `js/lists.js` (never edit that file by hand), and change the matching document too.
+- Explain things to the user in plain, simple words.
+- FileSure wants the real exported AI chats in `ai-chats/`. Never write or tidy up a chat log by hand.
+- Do not write a script for the video. FileSure rejects read-out scripts.
