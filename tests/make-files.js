@@ -46,8 +46,51 @@ XLSX.CFB.utils.cfb_add(locked, '/EncryptedPackage', Buffer.alloc(64));
 XLSX.CFB.utils.cfb_add(locked, '/EncryptionInfo', Buffer.alloc(64));
 save('locked.xlsx', XLSX.CFB.write(locked, { type: 'buffer' }));
 const word = XLSX.CFB.utils.cfb_new();
-XLSX.CFB.utils.cfb_add(word, '/word/document.xml', Buffer.from('<w/>'));
+const para = (...runs) => `<w:p><w:r>${runs.map(t => `<w:t xml:space="preserve">${t}</w:t>`).join('</w:r><w:r>')}</w:r></w:p>`;
+XLSX.CFB.utils.cfb_add(word, '/word/document.xml', Buffer.from(`<w:document><w:body>${para('This agreement is made on 1 December 2026 between')}${para('Example Mills Ltd (CIN: L17110MH', '1973PLC019786), and')}${para('')}${para('Example Partners LLP &amp; Co, LLPIN ADE-0199.')}</w:body></w:document>`));
 save('letter.docx', XLSX.CFB.write(word, { type: 'buffer', fileType: 'zip' }));
+// Things a person cannot see at once.
+const A = 'L17110MH1973PLC019786', B = 'U72900KA2008PTC046374', C = 'U72200TG2014PTC093412', D = 'L74899DL1993GOI054155';
+const behind = book([
+  ['April', [['Name', 'CIN'], ['Example One', A], ['Example Two', B], ['Example Three', C]]],
+  ['May', [['CIN', 'Party', 'Amount', 'Code'], [D, 'Example Four', 1500, '007']]],
+  ['Old', [['CIN'], ['U62090WR2026PTC292761']]],
+]);
+behind.Sheets.April['!rows'] = [{}, {}, { hidden: true }];
+behind.Workbook = { Sheets: [{}, {}, { Hidden: 1 }] };
+save('hidden.xlsx', bytes(behind, 'xlsx'));
+save('hidden.xlsb', bytes(behind, 'xlsb'));
+save('macros.xlsm', bytes(book([['S', [['CIN'], [A]]]]), 'xlsm'));
+const joined = book([['S', [['Name', 'CIN'], ['Example Group', A], ['', B]]]]);
+joined.Sheets.S['!merges'] = [XLSX.utils.decode_range('A2:A3')];
+joined.Sheets.S.B2.c = [{ a: 'Someone', t: 'Please check this one' }];
+joined.Sheets.S.B3.l = { Target: 'https://example.com/' };
+save('merged-comment-link.xlsx', bytes(joined, 'xlsx'));
+// Changes text files inside an .xlsx, for things the writer cannot make.
+const change = (data, edits, add = {}) => {
+  const zip = XLSX.CFB.read(data, { type: 'buffer' });
+  for (const [name, edit] of Object.entries(edits)) {
+    const part = XLSX.CFB.find(zip, name);
+    const text = edit(Buffer.from(part.content).toString());
+    part.content = Buffer.from(text);
+    part.size = part.content.length;
+  }
+  for (const [name, content] of Object.entries(add)) XLSX.CFB.utils.cfb_add(zip, name, content);
+  return XLSX.CFB.write(zip, { type: 'buffer', fileType: 'zip' });
+};
+const plain = bytes(book([['S', [['Name', 'CIN'], ['Example One', A], ['Example Two', B]]]]), 'xlsx');
+save('crossed-out.xlsx', change(plain, {
+  '/xl/styles.xml': t => t.replace(/<fonts count="\d+">([\s\S]*?)<\/fonts>/, '<fonts count="2">$1<font><strike/><sz val="12"/><name val="Calibri"/></font></fonts>').replace(/<cellXfs count="\d+">([\s\S]*?)<\/cellXfs>/, '<cellXfs count="2"><xf numFmtId="0" fontId="0" fillId="0" borderId="0" xfId="0"/><xf numFmtId="0" fontId="1" fillId="0" borderId="0" xfId="0"/></cellXfs>'),
+  '/xl/worksheets/sheet1.xml': t => t.replace(/<c r="B3"/, '<c r="B3" s="1"'),
+}));
+save('no-answers.xlsx', change(plain, { '/xl/worksheets/sheet1.xml': t => t.replace(/<c r="B3"[^>]*>[\s\S]*?<\/c>/, '<c r="B3"><f>A3&amp;"x"</f></c>') }));
+save('picture-inside.xlsx', change(bytes(book([['S', [['Certificate']]]]), 'xlsx'), {}, { '/xl/media/image1.png': Buffer.from([0x89, 0x50, 0x4E, 0x47]) }));
+save('broken-quotes.csv', `Name,CIN\nExample "Best Foods,${A}\n"Example Mills,${B}\nExample Oil,${D}\n`);
+const zipOf = (name, text) => { const z = XLSX.CFB.utils.cfb_new(); XLSX.CFB.utils.cfb_add(z, name, Buffer.from(text)); return XLSX.CFB.write(z, { type: 'buffer', fileType: 'zip' }); };
+save('files.zip', zipOf('/list.csv', 'CIN'));
+save('apple.numbers', zipOf('/Index/Document.iwa', 'x'));
+save('sheet.gsheet', '{"doc_id":"example"}');
+save('hindi.csv', `Name,CIN\nशर्मा फूड्स प्राइवेट लिमिटेड,${A}\nதமிழ் நிறுவனம்,${B}\nExample Oil,${D}\n`);
 console.log(fs.readdirSync(out).length + ' files made');
 
 if (process.argv[2]) { // A large file for a speed test, saved where you say.

@@ -121,7 +121,7 @@ The user pointed out that counts still climbing while the finished rows were alr
 | The Excel and PDF tools load only when clicked | The page stays light |
 | Every file except CSV says that only the format was checked | Nobody should read "Valid" as "the company exists" |
 
-Known limit: the PDF shows Hindi and other non-Western letters as "?". No CIN or LLPIN contains them. Excel, CSV and print show them properly.
+Known limit then: Hindi showed as "?" in the PDF. Solved in version 7.
 
 Measured on the user's Mac: 10,000 results to Excel in about 1 second, 5,000 to PDF in about 2 seconds.
 
@@ -143,3 +143,27 @@ The user asked for a list of everything that can go wrong, then to fix it, and f
 | Dots, slashes and underscores are cleaned if exactly a CIN remains | They change nothing in the number |
 
 The solutions page draws its rows with the same code as the real page (`js/rows.js`), so the two cannot differ.
+
+## Version 7: nothing left open, and stage 4 (31 December 2026)
+
+The user asked why some problems were still marked "not built" or "not tested". All 12 missing things were built, and 42 of the 43 untested ones were tried. Only a real phone is left, because the page must be online first.
+
+| Choice | Reason |
+|---|---|
+| All sheets with a clear CIN or LLPIN column are read together, and each row names its sheet | Asking first would add a step. One sheet can still be chosen |
+| Hidden rows are read, with one tap to leave them out. Hidden sheets are left out, with a note | A filter hides rows people still care about. A hidden sheet is usually old |
+| The Excel download also holds the visitor's own sheets with four columns added | They asked for "the same file back". Colours and formulas are not copied, because the light tools cannot do that |
+| Search appears only above 20 numbers | A short list needs no search |
+| The list comes back after a refresh, from this tab only | The browser drops it when the tab is closed or Clear is pressed, so nothing stays on a shared computer |
+| The Link button puts the numbers in the part of the address after `#` | Browsers do not send that part to a server. Names are left out. About 80 numbers fit |
+| Hindi and other scripts are drawn as pictures in the PDF | A font for every Indian script would make the page many times heavier |
+| Long PDFs are split into parts of 5,000, after asking | One huge PDF freezes the browser |
+| For a company from a year after our lists, an unknown code is "Unusual" | The ministry may have added it. In 2026 our list is complete, so it stays "Not valid" |
+| The button that opens the ministry's site also copies the number | We found no direct link to one company's record. The site may ask for a sign-in |
+| Word files (.docx) are read, and paragraphs without a number are left out | Lawyers work in Word. A contract has hundreds of lines without a number |
+| PDF files are still not read | A PDF reader is far larger than the whole page. Copy and paste works |
+| A help list under the results explains the three results, state, industry code and old numbers | People may read "Not valid" as "fake", or "Unusual" as "fraud" |
+
+**Tested** with `tests/browser-tests.js` in real Chrome: files, saving, keyboard, screen reader names, zoom to 400%, widths from 320 to 1,024, no internet, a slowed computer and 2,00,000 numbers. The Excel download was opened in Microsoft Excel and Apple Numbers, and the page was opened in Safari.
+
+**Not tested:** a real phone, the browser inside WhatsApp, Google Sheets, and a blind person using the page.

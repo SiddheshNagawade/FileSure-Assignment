@@ -1,5 +1,6 @@
 // Made by tools/make-lists.js from research/data. Do not edit by hand.
 var CIN_LISTS = {
+ "year": 2026,
  "states": {
   "AN": {
    "name": "Andaman and Nicobar Islands",

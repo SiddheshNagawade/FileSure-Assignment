@@ -9,6 +9,7 @@ function makeLists() {
   const s = read('state-codes.json');
   const t = read('company-types.json');
   const lists = {
+    year: +s.checkedOn.slice(0, 4), // The lists are complete up to this year
     states: Object.fromEntries(s.codes.map(c => [c.code, { name: c.state, status: c.status, note: c.note || '' }])),
     stateMistakes: s.commonMistakes,
     types: Object.fromEntries(t.codes.map(c => [c.code, { name: c.label, short: c.short, form: c.legalForm, note: c.note || '' }])),

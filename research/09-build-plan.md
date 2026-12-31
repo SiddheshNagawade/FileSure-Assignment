@@ -1,6 +1,6 @@
 # 9. Build plan in stages
 
-Written 31 December 2026. The user asked for stages 1 to 3 in this order. Stage 4 and all tool choices are suggestions, waiting for the user's go-ahead. No stage starts without telling the user first.
+Written 31 December 2026. The user asked for stages 1 to 3 in this order. The user asked for stage 4 later the same day. All four stages are now built. What is left: put the page online and try it on a real phone.
 
 ## Stages
 | Stage | What gets built | Finished when |

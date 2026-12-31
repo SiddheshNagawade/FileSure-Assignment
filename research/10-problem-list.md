@@ -6,18 +6,14 @@
 
 | State | How many |
 |---|---|
-| ✅ Handled | 353 |
-| 🟡 Could be better | 0 |
-| ❌ Missed | 12 |
-| 🚫 Cannot be known | 17 |
-| ⬜ Not tried yet | 43 |
+| ✅ Handled | 406 |
+| 🚫 Cannot be known | 18 |
+| ⬜ Needs a real phone | 1 |
 
 **What the states mean**
 - **Handled:** the page gives the result we want.
-- **Could be better:** the result is right, but the expected correction is not offered.
-- **Missed:** the page gives the wrong result, or cannot do it yet.
 - **Cannot be known:** the number looks perfect. Only the ministry's records could show the problem.
-- **Not tried yet:** nobody has tested it, so we do not know.
+- **Needs a real phone:** possible once the page is online.
 
 The numbers are only examples. Nothing here is a claim about a real company.
 
@@ -30,10 +26,11 @@ The numbers are only examples. Nothing here is a claim about a real company.
 6. Common wrong codes, such as PVT or MU, get a one-tap fix.
 7. Made-up numbers, such as 123456 or AAA-0000, are marked "Unusual".
 
+## Finished in version 7
+All 12 missing things were built, and 42 of the 43 untested ones were tried in real programs. The tests are in `tests/browser-tests.js`. They also found and fixed a crash on files with more than about 1,00,000 numbers.
+
 ## Still open
-1. Real devices: a phone in the hand, WhatsApp's browser, Microsoft Excel.
-2. Search in a long list, and checking all sheets of a file at once.
-3. Your own columns in the Excel download.
+A real phone, held in the hand. This needs the page online first.
 
 ## Nothing there, or not a number at all
 | # | What happens | Example | What the page says today | State |
@@ -153,7 +150,7 @@ The numbers are only examples. Nothing here is a claim about a real company.
 | 97 | A new 2026 code on an older company | `U86100ME2010PTC476155` | Unusual. It says 2010, but the code ME began in 2026. | ✅ Handled |
 | 98 | ME thought to be Meghalaya | `U01116ME2009PTC008357` | Unusual. It says 2009, but the code ME began in 2026. | ✅ Handled |
 | 99 | CH thought to be Chhattisgarh. It is Chandigarh | `U72900CH2013FTC034571` | Valid. | ✅ Handled |
-| 100 | A brand new state code that the ministry starts after our list was made | `U72900KB2027PTC046374` | Not valid. KB is not a state code. It could also be newer than our list. The year 2027 is in the future. | ✅ Handled |
+| 100 | A brand new state code that the ministry starts after our list was made | `U72900KB2027PTC046374` | Not valid. KB is not a state code. The year 2027 is in the future. | ✅ Handled |
 
 ## Year
 | # | What happens | Example | What the page says today | State |
@@ -209,7 +206,7 @@ The numbers are only examples. Nothing here is a claim about a real company.
 | # | What happens | Example | What the page says today | State |
 |---|---|---|---|---|
 | 139 | Every part is wrong | `X1711AXX2099ABC01978A` | Not valid. The first letter is X. It must be L (listed) or U (unlisted). Character 6 is the letter A. It should be a digi… | ✅ Handled |
-| 140 | Wrong state and future year | `U72900XX2031PTC046374` | Not valid. XX is not a state code. It could also be newer than our list. The year 2031 is in the future. | ✅ Handled |
+| 140 | Wrong state and future year | `U72900XX2031PTC046374` | Not valid. XX is not a state code. The year 2031 is in the future. | ✅ Handled |
 | 141 | Two look-alike letters in different parts | `L1711OMH1973PLCO19786` | Not valid. Character 6 is the letter O. Did you mean zero? Character 16 is the letter O. Did you mean zero? Offers a correction. | ✅ Handled |
 | 142 | A look-alike and a wrong state code | `U582OOCG2024PTC015774` | Not valid. Character 5 is the letter O. Did you mean zero? Character 6 is the letter O. Did you mean zero? CG is not used… Offers a correction. | ✅ Handled |
 | 143 | Wrong length and a wrong state | `L17110XX1973PLC01978` | Not valid. 1 character missing. It has 20, and a CIN needs 21. XX is not a state code. The registration number has 5 digi… | ✅ Handled |
@@ -448,8 +445,8 @@ The numbers are only examples. Nothing here is a claim about a real company.
 | 336 | The file is empty, or only has blank cells | We say so, and nothing in the box changes. | ✅ Handled |
 | 337 | The file is damaged | Saving it again in Excel often repairs it, so the message says that. | ✅ Handled |
 | 338 | The file has a password | We do not ask for the password. The visitor saves a copy without it. | ✅ Handled |
-| 339 | A PDF | Reading PDFs well needs a heavy tool. Copy and paste works today. | ✅ Handled |
-| 340 | A Word file | The same, with its own message. | ✅ Handled |
+| 339 | A PDF | Reading PDFs well needs a heavy tool. Copy and paste works. | ✅ Handled |
+| 340 | A Word file | Every number in the text is found. Plain paragraphs are left out, and counted. | ✅ Handled |
 | 341 | A photo, even one renamed to .xlsx | We look inside the file, so the name cannot fool the page. | ✅ Handled |
 | 342 | The file has no CIN or LLPIN at all | The box stays as it was. The visitor can point at a column. | ✅ Handled |
 | 343 | An old Excel file (.xls) or a LibreOffice file (.ods) | A second reader loads only for these files. | ✅ Handled |
@@ -460,28 +457,28 @@ The numbers are only examples. Nothing here is a claim about a real company.
 | 348 | Company names sit beside the numbers in the file | The name column is found, shown in each row, and goes into every download. | ✅ Handled |
 | 349 | A client in the file has no number | Listed with the name, and also written in the downloads. | ✅ Handled |
 | 350 | The page picks the wrong column | "Change column" is always there. If fixes would be lost, the page asks first. | ✅ Handled |
-| 351 | The file has two sheets | The sheet with the most numbers is used. Another can be chosen. | ✅ Handled |
+| 351 | The file has two sheets | If only one has numbers, that one is used. If both have, both are. | ✅ Handled |
 | 352 | Two files dropped together | The first is read, and the page says so. | ✅ Handled |
-| 353 | Numbers are spread over several sheets, and all are needed | Today: one sheet at a time. Next: an "All sheets" choice in the same list. | ❌ Missed |
-| 354 | Results are wanted back in the same Excel file | Today: a new file with names. Next: all original columns, with our results added at the end. | ❌ Missed |
-| 355 | Hidden rows, columns or sheets | Plan: read them, and say "3 hidden rows were read too". | ⬜ Not tried yet |
-| 356 | Rows hidden by a filter | Plan: the same note. | ⬜ Not tried yet |
-| 357 | Joined (merged) cells | Excel keeps the value in the first cell, so it should work. | ⬜ Not tried yet |
-| 358 | The numbers are pictures inside the Excel file | Cannot be read. We expect the "no CINs found" message. | ⬜ Not tried yet |
-| 359 | Formulas whose answers were never saved | Opening and saving the file in Excel once fills them in. | ⬜ Not tried yet |
-| 360 | A cell with a comment, link or crossed-out text | A crossed-out number would still count. | ⬜ Not tried yet |
-| 361 | Broken quote marks in a CSV | The reader usually recovers. | ⬜ Not tried yet |
-| 362 | A file above 30 MB | The limit keeps the browser from freezing. | ⬜ Not tried yet |
-| 363 | More than 2,00,000 numbers | The first 2,00,000 are read, and the page says how many were left out. | ⬜ Not tried yet |
-| 364 | A full Excel sheet of 10 lakh rows | The same limit applies. | ⬜ Not tried yet |
-| 365 | A folder or a zip file | We expect the "cannot read this kind of file" message. | ⬜ Not tried yet |
-| 366 | An Apple Numbers file | We expect the same message. Numbers can export to Excel. | ⬜ Not tried yet |
-| 367 | An Excel file with macros (.xlsm) | Plan: add it to the Upload button. Macros never run in our page. | ⬜ Not tried yet |
-| 368 | A Google Sheets link in place of a file | Plan: say "Download it as Excel first". | ⬜ Not tried yet |
-| 369 | The same file uploaded again after a change | It should be read afresh. | ⬜ Not tried yet |
-| 370 | The file is still in iCloud or Google Drive, not on the device | The device usually downloads it first. | ⬜ Not tried yet |
-| 371 | A second file is added while the first is being read | The newer file should win. The code is written for this. | ⬜ Not tried yet |
-| 372 | Text or a picture is dragged in, not a file | Text should land in the box as usual. | ⬜ Not tried yet |
+| 353 | Numbers are spread over several sheets, and all are needed | All sheets with a clear CIN or LLPIN column are read together. Each row says its sheet. One sheet can be chosen. | ✅ Handled |
+| 354 | Results are wanted back in the same Excel file | The Excel download also holds the original sheets, with four columns added: checked number, result, details and suggestion. Colours and formulas of the original are not copied. | ✅ Handled |
+| 355 | Hidden rows, columns or sheets | Hidden rows are read, and one tap leaves them out. Hidden sheets are not used, and the page says so. | ✅ Handled |
+| 356 | Rows hidden by a filter | Excel saves them as hidden rows, so the same note and button appear. | ✅ Handled |
+| 357 | Joined (merged) cells | The number sits in the first cell, and is read from there. | ✅ Handled |
+| 358 | The numbers are pictures inside the Excel file | We notice the pictures and say why nothing was found. | ✅ Handled |
+| 359 | Formulas whose answers were never saved | We count them and say how to repair the file. | ✅ Handled |
+| 360 | A cell with a comment, link or crossed-out text | Comments and links do no harm. Crossed-out numbers are read, and named by cell. | ✅ Handled |
+| 361 | Broken quote marks in a CSV | One stray mark could hide all rows after it. The file is then read again without quote marks. | ✅ Handled |
+| 362 | A file above 30 MB | The limit keeps the browser from freezing. | ✅ Handled |
+| 363 | More than 2,00,000 numbers | The rest needs a second file. The test found a crash here, now fixed. | ✅ Handled |
+| 364 | A full sheet of 10 lakh rows | Tried with 10,48,576 rows and 1,04,858 numbers, as a CSV file. | ✅ Handled |
+| 365 | A folder or a zip file | Each has its own message. | ✅ Handled |
+| 366 | An Apple Numbers file | The message says where to click in Numbers. | ✅ Handled |
+| 367 | An Excel file with macros (.xlsm) | Read like any other Excel file. Macros never run in our page. | ✅ Handled |
+| 368 | A Google Sheets link in place of a file | A link cannot be opened without a server, so we say what to do. | ✅ Handled |
+| 369 | The same file uploaded again after a change | It is read afresh each time. | ✅ Handled |
+| 370 | The file is still in iCloud or Google Drive, not on the device | The message names the likely cause. | ✅ Handled |
+| 371 | A second file is added while the first is being read | The newer file wins. | ✅ Handled |
+| 372 | Text or a picture is dragged in, not a file | Text lands in the box as usual. | ✅ Handled |
 
 ## Using the page
 | # | What happens | What we know today | State |
@@ -493,29 +490,29 @@ The numbers are only examples. Nothing here is a claim about a real company.
 | 377 | The same company twice, with two different CINs | State, year and registration number are the same, so we point it out. | ✅ Handled |
 | 378 | Fixing a number, then changing your mind | Undo stays in the row. | ✅ Handled |
 | 379 | Clear is pressed by mistake | The button turns into "Undo clear". The list comes back. An uploaded file has to be added again. | ✅ Handled |
-| 380 | A small phone screen | Tried at phone sizes on a laptop. | ✅ Handled |
+| 380 | A small phone screen | Tried at widths from 320 to 1,024. | ✅ Handled |
 | 381 | The visitor has switched off movement on their device | No animation is shown. | ✅ Handled |
-| 382 | Looking for one company in a long list | Next: a small search field for lists of more than 20. | ❌ Missed |
-| 383 | The page is refreshed or closed by mistake | The list is lost. We could keep it on the computer, but then a private list stays behind. | ❌ Missed |
-| 384 | Sending the results to someone as a link | Files, print and copy work today. A link would put the list in the address, which is not private. | ❌ Missed |
-| 385 | A real phone, held in the hand | Possible once the page is online. | ⬜ Not tried yet |
-| 386 | The page opened inside WhatsApp or another app. Downloads often fail there | Copy should still work. Plan: say "Open in your browser" if a download fails. | ⬜ Not tried yet |
-| 387 | A list of 1,00,000 or more | The page says "Checking your list" while it works. | ⬜ Not tried yet |
-| 388 | A slow, old phone or computer | The page is light. Large tools load only when needed. | ⬜ Not tried yet |
-| 389 | An old browser | Browsers from before about 2022 may not work. | ⬜ Not tried yet |
-| 390 | The browser translates the page and changes the codes | Plan: mark the numbers as "do not translate". | ⬜ Not tried yet |
-| 391 | The phone keyboard corrects or capitalises what is typed | Spelling help is off in the box. | ⬜ Not tried yet |
-| 392 | Speaking the number in place of typing | Spaces and small letters are cleaned anyway. | ⬜ Not tried yet |
-| 393 | The clock on the computer is wrong, so this year looks like the future | The year limit comes from that clock. | ⬜ Not tried yet |
-| 394 | The page stays open past midnight on 31 December | The year is read again at every check. | ⬜ Not tried yet |
-| 395 | The internet drops after the page has opened | Checking should work. Uploads and downloads need one more part to load. | ⬜ Not tried yet |
-| 396 | An office firewall blocks part of the page | Only the font comes from another site. Without it, a plain font is used. | ⬜ Not tried yet |
-| 397 | A blind visitor with a screen reader | Every icon also has its word. Nobody has tried it yet. | ⬜ Not tried yet |
-| 398 | A visitor who uses only the keyboard | All controls are real buttons. | ⬜ Not tried yet |
-| 399 | A colour-blind visitor | Each result has its own shape, not only a colour. | ⬜ Not tried yet |
-| 400 | Very large text, or the page zoomed to 200% | The layout already bends for small screens. | ⬜ Not tried yet |
-| 401 | The browser does not allow copying | The button says "Could not copy". | ⬜ Not tried yet |
-| 402 | A shared office computer | The page stores nothing. Downloads stay on the computer. | ⬜ Not tried yet |
+| 382 | Looking for one company in a long list | A search field appears when a list has more than 20 numbers. It looks at names, numbers, states and types. Downloads then hold only what was found. | ✅ Handled |
+| 383 | The page is refreshed or closed by mistake | The list comes back with its fixes. The browser keeps it for this tab only, and drops it when the tab is closed or Clear is pressed. | ✅ Handled |
+| 384 | Sending the results to someone as a link | The Link button copies a link with the numbers in it. The list is never sent to a server. It holds about 80 numbers. | ✅ Handled |
+| 385 | A real phone, held in the hand | The only thing we cannot do here. It needs a phone and the page online. The page works in Safari on the Mac, which is close to Safari on an iPhone. | ⬜ Needs a real phone |
+| 386 | The page opened inside WhatsApp or another app. Downloads often fail there | The page notices it and says what to do. Tried by pretending to be Instagram, not in the app itself. | ✅ Handled |
+| 387 | A list of 1,00,000 or more | Took 5 to 6 seconds on a busy Mac. The page says "Checking your list" while it works. | ✅ Handled |
+| 388 | A slow, old phone or computer | 1,000 numbers took about 1 second with Chrome slowed down 6 times. | ✅ Handled |
+| 389 | An old browser | If the page cannot start, it says so, in place of doing nothing. | ✅ Handled |
+| 390 | The browser translates the page and changes the codes | All numbers are marked "do not translate". Fixing still works on a translated page. | ✅ Handled |
+| 391 | The phone keyboard corrects or capitalises what is typed | Correction and spelling help are switched off in the box. | ✅ Handled |
+| 392 | Speaking the number in place of typing | Spaces and small letters are cleaned. | ✅ Handled |
+| 393 | The clock on the computer is wrong, so this year looks like the future | Our lists are from 2026, so an earlier clock must be wrong. We then use 2026. | ✅ Handled |
+| 394 | The page stays open past midnight on 31 December | The new year counts from the next check. | ✅ Handled |
+| 395 | The internet drops after the page has opened | Checking, CSV and copy still work. Excel and PDF say that the internet is needed, and work again when it is back. | ✅ Handled |
+| 396 | An office firewall blocks part of the page | Only the font comes from another site. It now loads on the side, so the page never waits for it. | ✅ Handled |
+| 397 | A blind visitor with a screen reader | We checked what the browser tells a screen reader: every control has a name, and every row says its result in words. No blind person has tried it. | ✅ Handled |
+| 398 | A visitor who uses only the keyboard | Tried from the box to the last link: check, fix and undo without a mouse. | ✅ Handled |
+| 399 | A colour-blind visitor | Each result has its own shape. Looked at without any colour. | ✅ Handled |
+| 400 | Very large text, or the page zoomed to 200% | Tried at 200% and 400%. Nothing sticks out. | ✅ Handled |
+| 401 | The browser does not allow copying | A second way of copying is tried first. If both fail, the page says so. | ✅ Handled |
+| 402 | A shared office computer | Press Clear, or close the tab, and nothing stays. Downloaded files stay on the computer. | ✅ Handled |
 
 ## Downloads and print
 | # | What happens | What we know today | State |
@@ -525,20 +522,20 @@ The numbers are only examples. Nothing here is a claim about a real company.
 | 405 | Only the wrong ones are needed | Choose "Not valid" first. The file then holds only those. | ✅ Handled |
 | 406 | A client without a number would be forgotten | Listed at the top of the PDF and print, and on the second Excel sheet. | ✅ Handled |
 | 407 | A long list in Excel | 10,000 results took about 1 second on a quiet computer, and 4 seconds on a busy one. | ✅ Handled |
-| 408 | Hindi letters in the PDF | Shown as "?". A Hindi font would make the page much heavier. Excel, CSV and print show them correctly. | ❌ Missed |
-| 409 | A PDF of more than 5,000 results | It stops at 5,000 and asks first. Excel holds all of them. | ❌ Missed |
-| 410 | Opening the file in Microsoft Excel, Google Sheets or on a phone | Only checked with our own readers so far. | ⬜ Not tried yet |
-| 411 | Two downloads on the same day have the same name | The browser usually adds (1). | ⬜ Not tried yet |
-| 412 | Printing on small, upright or black-and-white paper | Results are written in words, not only in colour. | ⬜ Not tried yet |
+| 408 | Hindi and other Indian scripts in the PDF | Names in Hindi, Tamil and other scripts are drawn as small pictures. They look right, but cannot be searched in the PDF. | ✅ Handled |
+| 409 | A PDF of more than 5,000 results | The page asks, then makes several files: part 1, part 2 and so on. | ✅ Handled |
+| 410 | Opening the file in Microsoft Excel or another program | Opened in Microsoft Excel and Apple Numbers. Google Sheets was not tried. | ✅ Handled |
+| 411 | Two downloads on the same day have the same name | The name holds the time. A second one in the same minute ends in -2. | ✅ Handled |
+| 412 | Printing on small, upright or black-and-white paper | Tried on A4 and A5. The page turns sideways by itself. Results are written in words. | ✅ Handled |
 
 ## Reading the result the wrong way
 | # | What happens | What we know today | State |
 |---|---|---|---|
 | 413 | "Valid" is read as "this company exists and is active" | Said under every list and in most files, with a link to the ministry. | ✅ Handled |
-| 414 | "Not valid" is read as "this company is fake" | It nearly always means a typing mistake. The reason is always next to it. | ⬜ Not tried yet |
-| 415 | "Unusual" is read as "fraud" | The open row says "The format is correct, but something is unusual". | ⬜ Not tried yet |
-| 416 | The state is read as where the company is today | It is where it was registered when the number was given. | ⬜ Not tried yet |
-| 417 | The industry code is read as what the company does today | We show only "Business activity", not a claim. | ⬜ Not tried yet |
+| 414 | "Not valid" is read as "this company is fake" | Explained under the results, in "What do these results mean?" | ✅ Handled |
+| 415 | "Unusual" is read as "fraud" | Explained there too. | ✅ Handled |
+| 416 | The state is read as where the company is today | Explained there too. | ✅ Handled |
+| 417 | The industry code is read as what the company does today | We never name the business. The reason is explained there. | ✅ Handled |
 | 418 | "Public" is read as "listed" | Explained in the open row. | ✅ Handled |
 | 419 | A suggested fix is trusted without checking the document | Every fix says "Check the original document first". | ✅ Handled |
 | 420 | FLC, a type on which sources disagree | The row says so. | ✅ Handled |
@@ -546,8 +543,8 @@ The numbers are only examples. Nothing here is a claim about a real company.
 ## Changes in the future
 | # | What happens | What we know today | State |
 |---|---|---|---|
-| 421 | The ministry adds a new state code | It would be called wrong until our list is updated. For 2026 and later, the message says it may be newer than our list. | ❌ Missed |
-| 422 | The ministry adds a new company type | The same: one line in the list file. | ❌ Missed |
-| 423 | LLPINs move past the letters ADZ | They moved about one letter a month in 2026, so the limit needs a new look by 2028. | ❌ Missed |
-| 424 | The ministry changes the length or shape of the CIN | The six parts are described in one table in the code. | ❌ Missed |
-| 425 | A foreign LLP number (FLLPIN) | We found no official shape for it, so we do not guess. | ❌ Missed |
+| 421 | The ministry adds a new state code | Our list is complete for 2026. For a company from a later year, an unknown code is "Unusual", not wrong. | ✅ Handled |
+| 422 | The ministry adds a new company type | The same rule. | ✅ Handled |
+| 423 | LLPINs move past the letters ADZ | The limit moves up by itself each year, at the speed seen so far. A number far ahead is "Unusual", never wrong. | ✅ Handled |
+| 424 | The ministry changes the length or shape of the CIN | Nobody can prepare for an unknown rule. The six parts sit in one table in the code, so the change would be small. | 🚫 Cannot be known |
+| 425 | A foreign LLP number (FLLPIN) | We found no official format. It is checked like an LLPIN, because the ministry's form gives it the same job. | ✅ Handled |

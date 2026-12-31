@@ -5,7 +5,7 @@
 //   checkAll(text, year)  does both for a whole list, and compares the numbers
 //
 var Checker = (function (lists) {
-  const { states, stateMistakes, types, typeMistakes } = lists;
+  const { states, stateMistakes, types, typeMistakes, year: listYear } = lists;
 
   // The six parts of a CIN, in order. `kind` says what each character must be.
   const CIN_PARTS = [
@@ -22,7 +22,11 @@ var Checker = (function (lists) {
   ];
   const CIN_LENGTH = 21;
   const FIRST_YEAR = 1850;        // India's first companies law
-  const LAST_LLPIN_LETTERS = 'ADZ'; // LLPINs had reached ADE in November 2026
+
+  // LLPIN letters go up in order: AAA, AAB and so on. They had reached ADE in November 2026
+  // and moved about 13 steps a year. So the limit is ADZ for 2026 and 2027, then 14 more each year.
+  const letterNumber = s => [...s].reduce((n, c) => n * 26 + c.charCodeAt(0) - 65, 0);
+  const lastLetters = thisYear => letterNumber('ADZ') + 14 * Math.max(0, thisYear - 2027);
 
   // Characters that scans and typing often swap.
   const TO_DIGIT = { O: '0', Q: '0', I: '1', L: '1', Z: '2', S: '5', G: '6', B: '8', T: '7', '|': '1', '!': '1', $: '5' };
@@ -41,7 +45,7 @@ var Checker = (function (lists) {
   // ---------- Cleaning ----------
 
   const HIDDEN = /[\u00AD\u200B-\u200F\u202A-\u202E\u2060-\u2064\uFEFF]/g;
-  const LABEL = /^(CIN|LLPIN|PAN|GSTIN|DIN|FCRN)(\s+(NO|NUMBER)\b\.?)?\s*[:#=.\-\s]\s*(?=.{5,})|^CIN(?=[LU]\d{3})/;
+  const LABEL = /^(CIN|F?LLPIN|PAN|GSTIN|DIN|FCRN)(\s+(NO|NUMBER)\b\.?)?\s*[:#=.\-\s]\s*(?=.{5,})|^CIN(?=[LU]\d{3})/;
 
   // Digits of Indian and Arabic scripts. Each script keeps its ten digits in a row.
   const SCRIPT_ZEROS = [0x660, 0x6F0, 0x966, 0x9E6, 0xA66, 0xAE6, 0xB66, 0xBE6, 0xC66, 0xCE6, 0xD66];
@@ -262,21 +266,26 @@ var Checker = (function (lists) {
   }
   const range = (from, size) => Array.from({ length: size }, (_, i) => from + i);
 
+  // Our lists are complete up to lists.year. A company from a later year can carry a code that
+  // did not exist then, so an unknown code is a question, not a mistake.
+  const maybeNew = (c, thisYear, year, mistakes, codes) => c !== 'LLP' && +year > listYear && +year <= thisYear && !mistakes[c] && !turned(c).some(x => codes[x]);
+
   // Checks what each well-formed part of a CIN says.
   const MEANING = {
     listing: c => ({ L: 'Listed', U: 'Unlisted' }[c]) || { bad: `The first letter is ${c}. It must be L (listed) or U (unlisted).` },
     industry: () => 'Business activity',
     state: (c, thisYear, year) => {
       if (states[c]) return states[c].name;
+      if (maybeNew(c, thisYear, year, stateMistakes, states)) return 'New state code?';
       const right = stateMistakes[c];
-      return { bad: right ? `${c} is not used in CINs. ${states[right[0]].name} is ${right.join(' or ')}.` : `${c} is not a state code.${+year >= 2026 ? ' It could also be newer than our list.' : ''}` };
+      return { bad: right ? `${c} is not used in CINs. ${states[right[0]].name} is ${right.join(' or ')}.` : `${c} is not a state code.` };
     },
     year: (c, thisYear) => {
       if (+c > thisYear) return { bad: `The year ${c} is in the future.` };
       if (+c < FIRST_YEAR) return { bad: `The year ${c} is too early. Company registration in India began in ${FIRST_YEAR}.` };
       return c;
     },
-    type: c => (types[c] ? types[c].name : { bad: `${c} is not a company type code.${c === 'LLP' ? ' An LLP has an LLPIN, not a CIN.' : typeMistakes[c] ? ` ${typeMistakes[c].map(x => `${types[x].short} is ${x}`).join('. ')}.` : ''}` }),
+    type: (c, thisYear, year) => (types[c] ? types[c].name : maybeNew(c, thisYear, year, typeMistakes, types) ? 'New company type?' : { bad: `${c} is not a company type code.${c === 'LLP' ? ' An LLP has an LLPIN, not a CIN.' : typeMistakes[c] ? ` ${typeMistakes[c].map(x => `${types[x].short} is ${x}`).join('. ')}.` : ''}` }),
     registration: c => c,
   };
 
@@ -318,14 +327,16 @@ var Checker = (function (lists) {
     const { listing, state, year, type, registration } = known;
     // `text` is the short line on the row, `more` is added when the row is open.
     const warn = (part, text, more = '') => r.warnings.push({ part, text, more });
-    if (listing === 'L' && (type === 'NPL' || type === 'GAP' || (type && types[type].form === 'private'))) {
+    if (listing === 'L' && (type === 'NPL' || type === 'GAP' || (types[type] && types[type].form === 'private'))) {
       warn('listing', 'It says listed, but this type of company is normally unlisted.');
     }
     if (type === 'OPC' && +year < 2014) warn('type', `It says ${year}, but this type began in 2014.`, 'That is possible only if the company changed its type later.');
-    if (type && types[type].form === 'private' && type !== 'OPC' && +year < 1913) warn('type', `It says ${year}, but private companies began in 1913.`, 'That is possible only if the company changed its type later.');
+    if (types[type] && types[type].form === 'private' && type !== 'OPC' && +year < 1913) warn('type', `It says ${year}, but private companies began in 1913.`, 'That is possible only if the company changed its type later.');
     if (registration === '000000') warn('registration', 'The registration number is all zeros.');
     else if (MADE_UP.test(registration)) warn('registration', `${registration} looks like a made-up number.`, 'It can still be real. Check the document.');
-    if (state && states[state].status === 'new-2026') {
+    if (state && !states[state]) warn('state', `${state} is not on our list of state codes.`, `Our list is from ${listYear}, and this company is from ${year}, so the code may be new.`);
+    if (type && !types[type]) warn('type', `${type} is not on our list of company types.`, `Our list is from ${listYear}, and this company is from ${year}, so the type may be new.`);
+    if (state && states[state] && states[state].status === 'new-2026') {
       if (+year < 2026) warn('state', `It says ${year}, but the code ${state} began in 2026.`, `${states[state].name} started using ${state} in February 2026.`);
       else r.info.push(`${state} is a newer ${states[state].name} code, used since February 2026.`);
     }
@@ -333,13 +344,13 @@ var Checker = (function (lists) {
     if (type === 'FLC') r.info.push('FLC is very rare, and sources disagree on its meaning.');
 
     r.company = {
-      listing: listing ? MEANING.listing(listing) : '', state: state ? states[state].name : '',
-      year: year || '', type: type ? types[type].short : '',
+      listing: listing ? MEANING.listing(listing) : '', state: states[state] ? states[state].name : '',
+      year: year || '', type: types[type] ? types[type].short : '',
     };
     return finish(r);
   }
 
-  function judgeLlpin(text) {
+  function judgeLlpin(text, thisYear) {
     const r = { kind: 'llpin', number: text, parts: [], problems: [], warnings: [], info: [] };
     const only = problem => { r.problems = [{ part: 'llpin', text: problem, marks: [] }]; return finish(r); };
     if (SWAPPED_LLPIN.test(text)) return only('The letters and the digits are in the wrong order.');
@@ -361,7 +372,7 @@ var Checker = (function (lists) {
     if (!r.problems.length) {
       r.number = `${pieces[0]}-${pieces[1]}`;
       if (pieces[1] === '0000') r.warnings.push({ part: 'llpin', text: 'The digits are all zeros.', more: 'It looks like a made-up number.' });
-      if (pieces[0] > LAST_LLPIN_LETTERS) {
+      if (letterNumber(pieces[0]) > lastLetters(thisYear)) {
         r.warnings.push({ part: 'llpin', text: `${pieces[0]} looks too new.`, more: 'LLPINs are given out in order, and had reached ADE in November 2026.' });
       }
     }
@@ -373,13 +384,17 @@ var Checker = (function (lists) {
     return r;
   }
 
+  // Says so if the pasted text is a link to an online sheet, because we cannot open it.
+  const SHEET_LINK = /DOCS\.GOOGLE\.COM\/SPREADSHEETS|DRIVE\.GOOGLE\.COM|1DRV\.MS|SHAREPOINT\.COM|ONEDRIVE\.LIVE\.COM/;
+
   function judge(text, thisYear) {
     const single = (kind, problem) => finish({ kind, number: text, parts: [], problems: [{ part: kind, text: problem, marks: [] }], warnings: [], info: [] });
-    if (/^[A-Z]{3}\d{4}$/.test(text)) return judgeLlpin(text);
+    if (/^[A-Z]{3}\d{4}$/.test(text)) return judgeLlpin(text, thisYear);
+    if (SHEET_LINK.test(text)) return single('unrecognised', 'This is a link to an online file. We cannot open links. Download the file as Excel, then upload it here.');
     const other = otherId(text);
     if (other) return single('other-id', `This looks like ${other[1]}, ${other[2]}. Not a CIN or LLPIN.`);
     if (looksLikeCin(text)) return judgeCin(text, thisYear);
-    if (looksLikeLlpin(text)) return judgeLlpin(text);
+    if (looksLikeLlpin(text)) return judgeLlpin(text, thisYear);
     const plain = text.replace(/[^\p{L}\p{N}]/gu, '');
     if (/^\d+$/.test(plain)) return single('unrecognised', 'Only digits. A CIN starts with L or U, and an LLPIN with 3 letters.');
     if (plain.length > 2 && plain.length < 100 && !/\d/.test(plain)) return single('unrecognised', 'This is text, not a number. A CIN has 21 characters, and an LLPIN has 7.');
@@ -471,7 +486,8 @@ var Checker = (function (lists) {
 
   // ---------- The one function the page calls for each number ----------
 
-  function check(raw, thisYear = new Date().getFullYear()) {
+  // A computer clock can be wrong, but it is never earlier than the year of our lists.
+  function check(raw, thisYear = Math.max(new Date().getFullYear(), listYear)) {
     const { text, did } = tidy(raw);
     const result = judge(text, thisYear);
     result.raw = raw;

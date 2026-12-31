@@ -80,6 +80,13 @@ main{padding:28px 0 60px}
 #fixall p{flex:1 1 320px}
 #skipped .how{margin:2px 0 4px}
 
+/* Search, and notes about a download */
+#search{font:inherit;font-size:16px;border:1px solid var(--line2);border-radius:6px;height:42px;padding:0 12px;flex:0 1 380px;min-width:0;color:var(--ink)}
+.long .hint span{display:none}
+#save-note{font-size:15px;color:var(--body);text-align:right;margin:2px 0 6px}
+.nothing{padding:22px 0;color:var(--body)}
+#old{color:var(--bad);font-weight:500;padding-bottom:14px}
+
 /* Save and print */
 .save{display:flex;justify-content:space-between;align-items:center;gap:12px;font-size:15px;color:var(--body);margin-bottom:4px}
 .save>div{display:flex;gap:8px}
@@ -135,6 +142,9 @@ main{padding:28px 0 60px}
 .end a{color:var(--pd);font-weight:600}
 .more-rows{display:block;margin:18px auto 0}
 .end{margin-top:26px;color:var(--body);font-size:15px}
+.end li b{flex:0 0 112px;font-weight:600;color:var(--ink)}
+.lookup{display:block;margin-top:10px;font-size:15px;text-align:left;white-space:normal}
+.file .link{font-size:15px;padding:0}
 
 @media(max-width:760px){
   .chip{font-size:20px;line-height:46px;height:46px}
@@ -168,10 +178,13 @@ main{padding:28px 0 60px}
   .sum strong{font-size:23px;display:block}
   .sum span{font-size:13px}
   .hint span{display:none}.hint{justify-content:flex-end;margin-bottom:0}
+  .long .hint{margin:8px 0 4px;justify-content:space-between}#search{flex:1}
+  #save-note{text-align:left}
+  .end li b{flex-basis:96px}
   .bar{margin:12px 0 6px}
   .save{display:block}
   .save>div{margin-top:5px;gap:6px}
-  .save .btn{flex:1;min-width:0;padding:0 4px}
+  .save .btn{flex:1 1 auto;min-width:0;padding:0 3px}
   .row{margin-top:7px}
   .no{font-size:15.5px}
   .in{padding:2px 14px 14px}

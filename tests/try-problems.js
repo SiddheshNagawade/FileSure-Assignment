@@ -6,7 +6,7 @@ globalThis.Checker = require('../js/checker.js');
 const Files = require('../js/files.js');
 const { pasted, tables, around, intro } = require('./problems.js');
 
-const MARK = { ok: '✅ Handled', weak: '🟡 Could be better', gap: '❌ Missed', no: '🚫 Cannot be known', new: '⬜ Not tried yet' };
+const MARK = { ok: '✅ Handled', weak: '🟡 Could be better', gap: '❌ Missed', no: '🚫 Cannot be known', new: '⬜ Needs a real phone' };
 const WORD = { ok: 'Valid', odd: 'Unusual', bad: 'Not valid', none: 'Skipped' };
 const total = { ok: 0, weak: 0, gap: 0, no: 0, new: 0 };
 const words = s => { const all = s.split(' ').map(w => WORD[w]); return all.length > 3 ? `${all.length} times ${all[0]}` : all.join(', '); };
@@ -52,6 +52,6 @@ for (const [name, items] of around) {
 
 const file = path.join(__dirname, '../research/10-problem-list.md');
 const top = intro
-  .replace('{total}', n).replace('{counts}', Object.keys(MARK).map(k => `| ${MARK[k]} | ${total[k]} |`).join('\n'));
+  .replace('{total}', n).replace('{counts}', Object.keys(MARK).filter(k => total[k]).map(k => `| ${MARK[k]} | ${total[k]} |`).join('\n'));
 fs.writeFileSync(file, top.trimEnd() + '\n' + out.join('\n') + '\n');
 console.log(n, 'problems', total);

@@ -505,17 +505,18 @@ exports.groups = {
 };
 
 // Problems that cannot be typed into the box. [what, state, what the visitor does, how it is solved, look]
-// state: ok = handled and tried, gap = not handled, new = not tried yet
+// state: ok = handled and tried, no = cannot be known before it happens, gap = not handled, new = not tried yet
 // does:  nothing, tap, choose, type, look, find, verify
-// look:  what appears on the page. ['file', kind, name, text] or ['ticks', name, [lines], text] or ['row', text, name] or ['say', text]
+// look:  what appears on the page. ['sheet', heading, row] or ['meaning', word, text] or
+//        ['file', kind, name, text] or ['ticks', name, [lines], text] or ['row', text, name] or ['say', text]
 exports.around = [
   ['Uploaded files', [
     ['The file is empty, or only has blank cells', 'ok', 'find', 'We say so, and nothing in the box changes.', ['file', 'bad', 'clients.csv', 'This file is empty.']],
     ['The file is damaged', 'ok', 'find', 'Saving it again in Excel often repairs it, so the message says that.', ['file', 'bad', 'clients.xlsx', 'This file could not be opened. It may be damaged. Open it in Excel and save it again. Or copy the numbers and paste them in the box.']],
     ['The file has a password', 'ok', 'find', 'We do not ask for the password. The visitor saves a copy without it.', ['file', 'bad', 'clients.xlsx', 'This file has a password. Save a copy without the password, then upload it.']],
-    ['A PDF', 'ok', 'find', 'Reading PDFs well needs a heavy tool. Copy and paste works today.', ['file', 'bad', 'letter.pdf', 'This is a PDF. Please upload an Excel, CSV or text file. Or copy the numbers and paste them in the box.']],
-    ['A Word file', 'ok', 'find', 'The same, with its own message.', ['file', 'bad', 'letter.docx', 'This is a Word file. Please upload an Excel, CSV or text file. Or copy the numbers and paste them in the box.']],
-    ['A photo, even one renamed to .xlsx', 'ok', 'find', 'We look inside the file, so the name cannot fool the page.', ['file', 'bad', 'photo.xlsx', 'We cannot read this kind of file. Please upload an Excel, CSV or text file.']],
+    ['A PDF', 'ok', 'find', 'Reading PDFs well needs a heavy tool. Copy and paste works.', ['file', 'bad', 'letter.pdf', 'This is a PDF. Please upload an Excel, CSV, Word or text file. Or copy the numbers and paste them in the box.']],
+    ['A Word file', 'ok', 'nothing', 'Every number in the text is found. Plain paragraphs are left out, and counted.', ['ticks', 'contract.docx', ['Found 2 numbers'], '14 paragraphs without a number were left out.']],
+    ['A photo, even one renamed to .xlsx', 'ok', 'find', 'We look inside the file, so the name cannot fool the page.', ['file', 'bad', 'photo.xlsx', 'We cannot read this kind of file. Please upload an Excel, CSV, Word or text file.']],
     ['The file has no CIN or LLPIN at all', 'ok', 'choose', 'The box stays as it was. The visitor can point at a column.', ['file', 'odd', 'cities.xlsx', 'We found no CINs or LLPINs in this file. Choose the column to check.']],
     ['An old Excel file (.xls) or a LibreOffice file (.ods)', 'ok', 'nothing', 'A second reader loads only for these files.', ['ticks', 'clients.xls', ['Read 9 rows', 'Using columns D (CIN) and E (LLPIN)', 'Checked 6 numbers']]],
     ['A web page saved with the name .xls. Many portals do this', 'ok', 'nothing', 'We look inside, not at the name.', ['ticks', 'report.xls', ['Read 2 rows', 'Using column A (CIN)', 'Checked 1 number']]],
@@ -525,28 +526,28 @@ exports.around = [
     ['Company names sit beside the numbers in the file', 'ok', 'nothing', 'The name column is found, shown in each row, and goes into every download.', ['row', 'U72200TG2O14PTC093412', 'Sharma Foods Pvt Ltd']],
     ['A client in the file has no number', 'ok', 'find', 'Listed with the name, and also written in the downloads.', ['skipped', 'NA', 'Example Traders']],
     ['The page picks the wrong column', 'ok', 'choose', '"Change column" is always there. If fixes would be lost, the page asks first.'],
-    ['The file has two sheets', 'ok', 'nothing', 'The sheet with the most numbers is used. Another can be chosen.'],
+    ['The file has two sheets', 'ok', 'nothing', 'If only one has numbers, that one is used. If both have, both are.'],
     ['Two files dropped together', 'ok', 'tap', 'The first is read, and the page says so.', ['ticks', 'april.csv', ['Read 7 rows', 'Using column D (CIN)', 'Checked 4 numbers'], 'You dropped 2 files. Only this one was read. Please add them one at a time.']],
-    ['Numbers are spread over several sheets, and all are needed', 'gap', 'choose', 'Today: one sheet at a time. Next: an "All sheets" choice in the same list.'],
-    ['Results are wanted back in the same Excel file', 'gap', 'nothing', 'Today: a new file with names. Next: all original columns, with our results added at the end.'],
-    ['Hidden rows, columns or sheets', 'new', 'look', 'Plan: read them, and say "3 hidden rows were read too".'],
-    ['Rows hidden by a filter', 'new', 'look', 'Plan: the same note.'],
-    ['Joined (merged) cells', 'new', 'nothing', 'Excel keeps the value in the first cell, so it should work.'],
-    ['The numbers are pictures inside the Excel file', 'new', 'type', 'Cannot be read. We expect the "no CINs found" message.'],
-    ['Formulas whose answers were never saved', 'new', 'find', 'Opening and saving the file in Excel once fills them in.'],
-    ['A cell with a comment, link or crossed-out text', 'new', 'look', 'A crossed-out number would still count.'],
-    ['Broken quote marks in a CSV', 'new', 'nothing', 'The reader usually recovers.'],
-    ['A file above 30 MB', 'new', 'find', 'The limit keeps the browser from freezing.', ['file', 'bad', 'all-clients.xlsx', 'This file is 42 MB. The limit is 30 MB. Split it, or keep only the CIN column.']],
-    ['More than 2,00,000 numbers', 'new', 'find', 'The first 2,00,000 are read, and the page says how many were left out.'],
-    ['A full Excel sheet of 10 lakh rows', 'new', 'find', 'The same limit applies.'],
-    ['A folder or a zip file', 'new', 'find', 'We expect the "cannot read this kind of file" message.'],
-    ['An Apple Numbers file', 'new', 'find', 'We expect the same message. Numbers can export to Excel.'],
-    ['An Excel file with macros (.xlsm)', 'new', 'nothing', 'Plan: add it to the Upload button. Macros never run in our page.'],
-    ['A Google Sheets link in place of a file', 'new', 'find', 'Plan: say "Download it as Excel first".'],
-    ['The same file uploaded again after a change', 'new', 'nothing', 'It should be read afresh.'],
-    ['The file is still in iCloud or Google Drive, not on the device', 'new', 'find', 'The device usually downloads it first.'],
-    ['A second file is added while the first is being read', 'new', 'nothing', 'The newer file should win. The code is written for this.'],
-    ['Text or a picture is dragged in, not a file', 'new', 'nothing', 'Text should land in the box as usual.'],
+    ['Numbers are spread over several sheets, and all are needed', 'ok', 'nothing', 'All sheets with a clear CIN or LLPIN column are read together. Each row says its sheet. One sheet can be chosen.', ['ticks', 'clients.xlsx', ['Read 2 sheets: April, May', 'Checked 4 numbers']]],
+    ['Results are wanted back in the same Excel file', 'ok', 'nothing', 'The Excel download also holds the original sheets, with four columns added: checked number, result, details and suggestion. Colours and formulas of the original are not copied.', ['sheet', ['CIN', 'Party', 'Amount', 'Checked number', 'Result'], ['L74899DL1993GOI054155', 'Example Four', '1500', 'L74899DL1993GOI054155', 'Valid']]],
+    ['Hidden rows, columns or sheets', 'ok', 'tap', 'Hidden rows are read, and one tap leaves them out. Hidden sheets are not used, and the page says so.', ['ticks', 'clients.xlsx', ['Read 4 rows', 'Checked 3 numbers'], '1 hidden sheet was not used: Old. 1 hidden row was read too. Leave them out']],
+    ['Rows hidden by a filter', 'ok', 'tap', 'Excel saves them as hidden rows, so the same note and button appear.', ['ticks', 'clients.xlsx', ['Read 4 rows', 'Checked 3 numbers'], '1 hidden row was read too. Leave them out']],
+    ['Joined (merged) cells', 'ok', 'nothing', 'The number sits in the first cell, and is read from there.'],
+    ['The numbers are pictures inside the Excel file', 'ok', 'type', 'We notice the pictures and say why nothing was found.', ['file', 'odd', 'clients.xlsx', 'We found no CINs or LLPINs in this file. It has pictures, and we cannot read numbers inside a picture. Choose the column to check.']],
+    ['Formulas whose answers were never saved', 'ok', 'find', 'We count them and say how to repair the file.', ['ticks', 'clients.xlsx', ['Read 3 rows', 'Checked 1 number'], '1 cell has a formula without a saved answer. Open the file in Excel, save it, and upload it again.']],
+    ['A cell with a comment, link or crossed-out text', 'ok', 'look', 'Comments and links do no harm. Crossed-out numbers are read, and named by cell.', ['ticks', 'clients.xlsx', ['Read 3 rows', 'Checked 2 numbers'], '1 crossed-out number was read too: B3.']],
+    ['Broken quote marks in a CSV', 'ok', 'nothing', 'One stray mark could hide all rows after it. The file is then read again without quote marks.'],
+    ['A file above 30 MB', 'ok', 'find', 'The limit keeps the browser from freezing.', ['file', 'bad', 'all-clients.xlsx', 'This file is 42 MB. The limit is 30 MB. Split it, or keep only the CIN column.']],
+    ['More than 2,00,000 numbers', 'ok', 'find', 'The rest needs a second file. The test found a crash here, now fixed.', ['ticks', 'all-clients.csv', ['Read 2,00,501 rows', 'Checked 2,00,000 numbers'], 'Only the first 2,00,000 numbers were read. 500 were left out.']],
+    ['A full sheet of 10 lakh rows', 'ok', 'nothing', 'Tried with 10,48,576 rows and 1,04,858 numbers, as a CSV file.'],
+    ['A folder or a zip file', 'ok', 'find', 'Each has its own message.', ['file', 'bad', 'clients.zip', 'This is a zip file. Open it first, then upload the Excel or CSV file inside it.']],
+    ['An Apple Numbers file', 'ok', 'find', 'The message says where to click in Numbers.', ['file', 'bad', 'clients.numbers', 'This is an Apple Numbers file. In Numbers, choose File, Export To, Excel. Then upload that file.']],
+    ['An Excel file with macros (.xlsm)', 'ok', 'nothing', 'Read like any other Excel file. Macros never run in our page.'],
+    ['A Google Sheets link in place of a file', 'ok', 'find', 'A link cannot be opened without a server, so we say what to do.', ['row', 'https://docs.google.com/spreadsheets/d/example', '']],
+    ['The same file uploaded again after a change', 'ok', 'nothing', 'It is read afresh each time.'],
+    ['The file is still in iCloud or Google Drive, not on the device', 'ok', 'find', 'The message names the likely cause.', ['file', 'bad', 'clients.xlsx', 'Your device could not open this file. If it is in iCloud or Google Drive, download it first. If it is open in another program, close it there.']],
+    ['A second file is added while the first is being read', 'ok', 'nothing', 'The newer file wins.'],
+    ['Text or a picture is dragged in, not a file', 'ok', 'nothing', 'Text lands in the box as usual.'],
   ]],
   ['Using the page', [
     ['A list of 10,000 numbers', 'ok', 'nothing', 'Checked in well under a second on a laptop. 50 rows are drawn at a time.'],
@@ -556,29 +557,29 @@ exports.around = [
     ['The same company twice, with two different CINs', 'ok', 'look', 'State, year and registration number are the same, so we point it out.', ['twin']],
     ['Fixing a number, then changing your mind', 'ok', 'tap', 'Undo stays in the row.'],
     ['Clear is pressed by mistake', 'ok', 'tap', 'The button turns into "Undo clear". The list comes back. An uploaded file has to be added again.', ['button', 'Undo clear']],
-    ['A small phone screen', 'ok', 'nothing', 'Tried at phone sizes on a laptop.'],
+    ['A small phone screen', 'ok', 'nothing', 'Tried at widths from 320 to 1,024.'],
     ['The visitor has switched off movement on their device', 'ok', 'nothing', 'No animation is shown.'],
-    ['Looking for one company in a long list', 'gap', 'type', 'Next: a small search field for lists of more than 20.', ['search']],
-    ['The page is refreshed or closed by mistake', 'gap', 'find', 'The list is lost. We could keep it on the computer, but then a private list stays behind.'],
-    ['Sending the results to someone as a link', 'gap', 'tap', 'Files, print and copy work today. A link would put the list in the address, which is not private.'],
-    ['A real phone, held in the hand', 'new', 'nothing', 'Possible once the page is online.'],
-    ['The page opened inside WhatsApp or another app. Downloads often fail there', 'new', 'tap', 'Copy should still work. Plan: say "Open in your browser" if a download fails.'],
-    ['A list of 1,00,000 or more', 'new', 'nothing', 'The page says "Checking your list" while it works.'],
-    ['A slow, old phone or computer', 'new', 'nothing', 'The page is light. Large tools load only when needed.'],
-    ['An old browser', 'new', 'find', 'Browsers from before about 2022 may not work.'],
-    ['The browser translates the page and changes the codes', 'new', 'nothing', 'Plan: mark the numbers as "do not translate".'],
-    ['The phone keyboard corrects or capitalises what is typed', 'new', 'nothing', 'Spelling help is off in the box.'],
-    ['Speaking the number in place of typing', 'new', 'look', 'Spaces and small letters are cleaned anyway.'],
-    ['The clock on the computer is wrong, so this year looks like the future', 'new', 'look', 'The year limit comes from that clock.'],
-    ['The page stays open past midnight on 31 December', 'new', 'nothing', 'The year is read again at every check.'],
-    ['The internet drops after the page has opened', 'new', 'nothing', 'Checking should work. Uploads and downloads need one more part to load.'],
-    ['An office firewall blocks part of the page', 'new', 'nothing', 'Only the font comes from another site. Without it, a plain font is used.'],
-    ['A blind visitor with a screen reader', 'new', 'nothing', 'Every icon also has its word. Nobody has tried it yet.'],
-    ['A visitor who uses only the keyboard', 'new', 'nothing', 'All controls are real buttons.'],
-    ['A colour-blind visitor', 'new', 'nothing', 'Each result has its own shape, not only a colour.', ['icons']],
-    ['Very large text, or the page zoomed to 200%', 'new', 'nothing', 'The layout already bends for small screens.'],
-    ['The browser does not allow copying', 'new', 'look', 'The button says "Could not copy".'],
-    ['A shared office computer', 'new', 'nothing', 'The page stores nothing. Downloads stay on the computer.'],
+    ['Looking for one company in a long list', 'ok', 'type', 'A search field appears when a list has more than 20 numbers. It looks at names, numbers, states and types. Downloads then hold only what was found.', ['search']],
+    ['The page is refreshed or closed by mistake', 'ok', 'nothing', 'The list comes back with its fixes. The browser keeps it for this tab only, and drops it when the tab is closed or Clear is pressed.', ['ticks', 'clients.csv', [], 'Your list is back after the refresh.']],
+    ['Sending the results to someone as a link', 'ok', 'tap', 'The Link button copies a link with the numbers in it. The list is never sent to a server. It holds about 80 numbers.', ['say', 'Link copied. Anyone who has it can see these numbers. Company names are not in it.']],
+    ['A real phone, held in the hand', 'new', 'nothing', 'The only thing we cannot do here. It needs a phone and the page online. The page works in Safari on the Mac, which is close to Safari on an iPhone.'],
+    ['The page opened inside WhatsApp or another app. Downloads often fail there', 'ok', 'tap', 'The page notices it and says what to do. Tried by pretending to be Instagram, not in the app itself.', ['say', 'No file? Downloads are often blocked inside other apps. Open this page in Chrome or Safari, or use Copy.']],
+    ['A list of 1,00,000 or more', 'ok', 'nothing', 'Took 5 to 6 seconds on a busy Mac. The page says "Checking your list" while it works.'],
+    ['A slow, old phone or computer', 'ok', 'nothing', '1,000 numbers took about 1 second with Chrome slowed down 6 times.'],
+    ['An old browser', 'ok', 'find', 'If the page cannot start, it says so, in place of doing nothing.', ['say', 'This browser is too old for this page. Please update it, or open the page in Chrome, Edge, Firefox or Safari.']],
+    ['The browser translates the page and changes the codes', 'ok', 'nothing', 'All numbers are marked "do not translate". Fixing still works on a translated page.'],
+    ['The phone keyboard corrects or capitalises what is typed', 'ok', 'nothing', 'Correction and spelling help are switched off in the box.'],
+    ['Speaking the number in place of typing', 'ok', 'nothing', 'Spaces and small letters are cleaned.', ['row', 'l 17110 m h 1973 p l c 019786', '']],
+    ['The clock on the computer is wrong, so this year looks like the future', 'ok', 'nothing', 'Our lists are from 2026, so an earlier clock must be wrong. We then use 2026.'],
+    ['The page stays open past midnight on 31 December', 'ok', 'nothing', 'The new year counts from the next check.'],
+    ['The internet drops after the page has opened', 'ok', 'nothing', 'Checking, CSV and copy still work. Excel and PDF say that the internet is needed, and work again when it is back.'],
+    ['An office firewall blocks part of the page', 'ok', 'nothing', 'Only the font comes from another site. It now loads on the side, so the page never waits for it.'],
+    ['A blind visitor with a screen reader', 'ok', 'nothing', 'We checked what the browser tells a screen reader: every control has a name, and every row says its result in words. No blind person has tried it.'],
+    ['A visitor who uses only the keyboard', 'ok', 'nothing', 'Tried from the box to the last link: check, fix and undo without a mouse.'],
+    ['A colour-blind visitor', 'ok', 'nothing', 'Each result has its own shape. Looked at without any colour.', ['icons']],
+    ['Very large text, or the page zoomed to 200%', 'ok', 'nothing', 'Tried at 200% and 400%. Nothing sticks out.'],
+    ['The browser does not allow copying', 'ok', 'tap', 'A second way of copying is tried first. If both fail, the page says so.', ['say', 'Your browser does not allow copying here. Save as Excel or CSV instead.']],
+    ['A shared office computer', 'ok', 'tap', 'Press Clear, or close the tab, and nothing stays. Downloaded files stay on the computer.'],
   ]],
   ['Downloads and print', [
     ['A pasted formula would run when Excel opens the file', 'ok', 'nothing', 'Every cell is stored as plain text.'],
@@ -586,28 +587,28 @@ exports.around = [
     ['Only the wrong ones are needed', 'ok', 'tap', 'Choose "Not valid" first. The file then holds only those.', ['say', 'Save these 5 (not valid)']],
     ['A client without a number would be forgotten', 'ok', 'nothing', 'Listed at the top of the PDF and print, and on the second Excel sheet.', ['say', '6 checked: 4 valid, 1 unusual, 1 not valid. Lines without a number: row 4 (Example Traders)']],
     ['A long list in Excel', 'ok', 'nothing', '10,000 results took about 1 second on a quiet computer, and 4 seconds on a busy one.'],
-    ['Hindi letters in the PDF', 'gap', 'choose', 'Shown as "?". A Hindi font would make the page much heavier. Excel, CSV and print show them correctly.'],
-    ['A PDF of more than 5,000 results', 'gap', 'choose', 'It stops at 5,000 and asks first. Excel holds all of them.'],
-    ['Opening the file in Microsoft Excel, Google Sheets or on a phone', 'new', 'nothing', 'Only checked with our own readers so far.'],
-    ['Two downloads on the same day have the same name', 'new', 'nothing', 'The browser usually adds (1).'],
-    ['Printing on small, upright or black-and-white paper', 'new', 'nothing', 'Results are written in words, not only in colour.'],
+    ['Hindi and other Indian scripts in the PDF', 'ok', 'nothing', 'Names in Hindi, Tamil and other scripts are drawn as small pictures. They look right, but cannot be searched in the PDF.'],
+    ['A PDF of more than 5,000 results', 'ok', 'tap', 'The page asks, then makes several files: part 1, part 2 and so on.'],
+    ['Opening the file in Microsoft Excel or another program', 'ok', 'nothing', 'Opened in Microsoft Excel and Apple Numbers. Google Sheets was not tried.'],
+    ['Two downloads on the same day have the same name', 'ok', 'nothing', 'The name holds the time. A second one in the same minute ends in -2.'],
+    ['Printing on small, upright or black-and-white paper', 'ok', 'nothing', 'Tried on A4 and A5. The page turns sideways by itself. Results are written in words.'],
   ]],
   ['Reading the result the wrong way', [
     ['"Valid" is read as "this company exists and is active"', 'ok', 'verify', 'Said under every list and in most files, with a link to the ministry.', ['say', 'We check the format. This does not confirm that a company exists or is active.']],
-    ['"Not valid" is read as "this company is fake"', 'new', 'look', 'It nearly always means a typing mistake. The reason is always next to it.'],
-    ['"Unusual" is read as "fraud"', 'new', 'look', 'The open row says "The format is correct, but something is unusual".', ['row', 'U72900KA1995OPC018250', '']],
-    ['The state is read as where the company is today', 'new', 'verify', 'It is where it was registered when the number was given.'],
-    ['The industry code is read as what the company does today', 'new', 'nothing', 'We show only "Business activity", not a claim.'],
+    ['"Not valid" is read as "this company is fake"', 'ok', 'look', 'Explained under the results, in "What do these results mean?"', ['meaning', 'Not valid', 'A part breaks the rules. This is nearly always a typing mistake, not a fake company.']],
+    ['"Unusual" is read as "fraud"', 'ok', 'look', 'Explained there too.', ['meaning', 'Unusual', 'The format is right, but something is rare. It is not a sign of fraud. Compare it with the document.']],
+    ['The state is read as where the company is today', 'ok', 'verify', 'Explained there too.', ['meaning', 'State', 'Where the company was registered when it got this number. Its office may be elsewhere today.']],
+    ['The industry code is read as what the company does today', 'ok', 'nothing', 'We never name the business. The reason is explained there.', ['meaning', 'Industry code', 'The business at that time. We do not name it, because it is often out of date.']],
     ['"Public" is read as "listed"', 'ok', 'nothing', 'Explained in the open row.', ['row', 'U17110MH1973PLC019786', '']],
     ['A suggested fix is trusted without checking the document', 'ok', 'look', 'Every fix says "Check the original document first".', ['row', 'U72200TG2O14PTC093412', '']],
     ['FLC, a type on which sources disagree', 'ok', 'look', 'The row says so.', ['row', 'U65990MH1995FLC046374', '']],
   ]],
   ['Changes in the future', [
-    ['The ministry adds a new state code', 'gap', 'look', 'It would be called wrong until our list is updated. For 2026 and later, the message says it may be newer than our list.', ['row', 'U72900KB2026PTC046374', '']],
-    ['The ministry adds a new company type', 'gap', 'look', 'The same: one line in the list file.'],
-    ['LLPINs move past the letters ADZ', 'gap', 'look', 'They moved about one letter a month in 2026, so the limit needs a new look by 2028.', ['row', 'AEB-1234', '']],
-    ['The ministry changes the length or shape of the CIN', 'gap', 'find', 'The six parts are described in one table in the code.'],
-    ['A foreign LLP number (FLLPIN)', 'gap', 'find', 'We found no official shape for it, so we do not guess.'],
+    ['The ministry adds a new state code', 'ok', 'look', 'Our list is complete for 2026. For a company from a later year, an unknown code is "Unusual", not wrong.', ['row', 'U72900KB2027PTC046374', '', 2027]],
+    ['The ministry adds a new company type', 'ok', 'look', 'The same rule.', ['row', 'U72900KA2027XYZ046374', '', 2027]],
+    ['LLPINs move past the letters ADZ', 'ok', 'nothing', 'The limit moves up by itself each year, at the speed seen so far. A number far ahead is "Unusual", never wrong.', ['row', 'AEB-1234', '', 2028]],
+    ['The ministry changes the length or shape of the CIN', 'no', 'find', 'Nobody can prepare for an unknown rule. The six parts sit in one table in the code, so the change would be small.'],
+    ['A foreign LLP number (FLLPIN)', 'ok', 'look', 'We found no official format. It is checked like an LLPIN, because the ministry\'s form gives it the same job.', ['row', 'FLLPIN: AAB-1234', '']],
   ]],
 ];
 
@@ -624,10 +625,8 @@ exports.intro = `# 10. Everything that can go wrong
 
 **What the states mean**
 - **Handled:** the page gives the result we want.
-- **Could be better:** the result is right, but the expected correction is not offered.
-- **Missed:** the page gives the wrong result, or cannot do it yet.
 - **Cannot be known:** the number looks perfect. Only the ministry's records could show the problem.
-- **Not tried yet:** nobody has tested it, so we do not know.
+- **Needs a real phone:** possible once the page is online.
 
 The numbers are only examples. Nothing here is a claim about a real company.
 
@@ -640,8 +639,9 @@ The numbers are only examples. Nothing here is a claim about a real company.
 6. Common wrong codes, such as PVT or MU, get a one-tap fix.
 7. Made-up numbers, such as 123456 or AAA-0000, are marked "Unusual".
 
+## Finished in version 7
+All 12 missing things were built, and 42 of the 43 untested ones were tried in real programs. The tests are in \`tests/browser-tests.js\`. They also found and fixed a crash on files with more than about 1,00,000 numbers.
+
 ## Still open
-1. Real devices: a phone in the hand, WhatsApp's browser, Microsoft Excel.
-2. Search in a long list, and checking all sheets of a file at once.
-3. Your own columns in the Excel download.
+A real phone, held in the hand. This needs the page online first.
 `;

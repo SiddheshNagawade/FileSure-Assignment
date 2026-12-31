@@ -142,7 +142,16 @@ const nameIn = rows => { const { columns, use } = Files.findColumns(rows); retur
 same('name column', [nameIn([['Company Type', 'Company Name', 'CIN'], ['x', 'y', A]]), nameIn([['Client', 'CIN'], ['x', A]]), nameIn([['City', 'CIN'], ['x', A]])], [1, 0, -1]);
 same('the name is saved', saved(A, null, 'Example Ltd').cells[1], 'Example Ltd');
 
-// 13. Huge input does not freeze the page.
+// 13. Codes and series that did not exist when the lists were made.
+const later = (raw, year) => Checker.check(raw, year).status;
+same('unknown state, later year', [later('U72900KB2027PTC046374', 2027), later('U72900KB2026PTC046374', 2027), later('U72900KB2027PTC046374', 2026)], ['odd', 'bad', 'bad']);
+same('unknown type, later year', later('U72900KA2027XYZ046374', 2027), 'odd');
+same('a known wrong code stays wrong', later('U72900MU2027PTC046374', 2027), 'bad');
+same('LLPIN letters move with the years', [later('ADZ-1234', 2026), later('AEB-1234', 2027), later('AEB-1234', 2028)], ['ok', 'odd', 'ok']);
+same('a foreign LLP label is accepted', later('FLLPIN: AAB-1234', 2026), 'ok');
+same('a link to an online sheet is named', /Download the file as Excel/.test(JSON.stringify(Checker.check('https://docs.google.com/spreadsheets/d/x', 2026))), true);
+
+// 14. Huge input does not freeze the page.
 const start = Date.now();
 for (const junk of ['A1'.repeat(500000), ' '.repeat(200000) + 'x', '..."'.repeat(50000) + 'x', `${A}\n`.repeat(10000)]) {
   Checker.findNumbers(junk).forEach(f => Checker.check(f.raw, YEAR));

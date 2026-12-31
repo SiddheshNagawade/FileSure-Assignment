@@ -2,7 +2,7 @@
 
 Take-home project for FileSure. Build a web page where someone pastes CINs and LLPINs, one per line, and sees what each one means. Due **Friday 1 January 2027, 11:59 pm India time**.
 
-**Stage (31 Dec 2026):** stages 1 (paste and check), 2 (file uploads) and 3 (exports) are built and tested. Version 6 adds help for every problem on the long list. It waits for the user's feedback. Next is stage 4, extras and polish. Code goes to github.com/SiddheshNagawade/FileSure-Assignment. The page itself is not online yet.
+**Stage (31 Dec 2026):** all four stages are built and tested: paste, uploads, exports, extras. Version 7 closes every open problem except a try on a real phone. Next: the user switches on GitHub Pages, tries the page on a phone, exports the AI chats and records the video. Code goes to github.com/SiddheshNagawade/FileSure-Assignment. The page itself is not online yet.
 
 ## Read only what the task needs
 | Need | File |
@@ -25,7 +25,8 @@ Take-home project for FileSure. Build a web page where someone pastes CINs and L
 | Movement on the page | `js/motion.js` |
 | Earlier versions, and how to save one | `versions/README.md` |
 | The checking rules in code | `js/checker.js` |
-| Tests, run with `node tests/run-tests.js` | `tests/run-tests.js` |
+| Tests of the rules, run with `node tests/run-tests.js` | `tests/run-tests.js` |
+| Tests of the page in a hidden Chrome, run with `node tests/browser-tests.js` | `tests/browser-tests.js` |
 | Local preview settings | `.claude/launch.json` |
 | Lists for the code to use | `research/data/*.json` |
 

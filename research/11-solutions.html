@@ -83,7 +83,7 @@
     find: ['Bring the right one', 'A different number, file or copy is needed.'],
     verify: ['Verify with the ministry', 'The format is perfect. Only the records can tell.'],
     gap: ['Not built yet', 'The plan is written beside each one.'],
-    new: ['Not tested yet', 'We write what we expect, not what we saw.'],
+    new: ['Needs a real phone', 'Possible once the page is online.'],
   };
   const ORDER = Object.keys(KINDS);
 
@@ -94,7 +94,7 @@
     return `<div class="demo" data-box="${boxes.length - 1}">${rowsOf(boxes.length - 1)}</div>`;
   }
   function read(b) {
-    const { results, skipped } = Checker.checkAll(b.text, YEAR);
+    const { results, skipped } = Checker.checkAll(b.text, b.year || YEAR);
     const place = r => (b.places ? b.places[r.line - 1] : `line ${r.line}`);
     results.forEach(r => {
       r.place = place(r);
@@ -143,6 +143,9 @@
     } else if (button.dataset.undo !== undefined) {
       swap(r, r.fix.from);
       b.fixed.delete(r.i);
+    } else if (button.dataset.lookup) {
+      window.open('https://www.mca.gov.in/', '_blank', 'noopener');
+      return;
     } else if (button.dataset.copy !== undefined) {
       navigator.clipboard.writeText(button.dataset.copy).then(() => { button.textContent = 'Copied'; }, () => { button.textContent = 'Could not copy'; });
       return;
@@ -176,27 +179,29 @@
   }
   function solve(input, expected) {
     const { results, skipped } = Checker.checkAll(input, YEAR);
-    if (expected[0] === '?') return ['verify', 'The number cannot show this. The link under the results leads to the ministry’s search.'];
+    if (expected[0] === '?') return ['verify', 'The number cannot show this. A button in the open row copies the number and opens the ministry’s site.'];
     if (!results.length) return ['nothing', skipped.length ? 'Listed apart. It does not count as wrong.' : 'Ignored.'];
     return results.map(work).sort((a, b) => ORDER.indexOf(b[0]) - ORDER.indexOf(a[0]))[0];
   }
 
   // ---------- Drawing ----------
   const visibleText = s => (s.length > 300 ? `${s.slice(0, 120)}…  (${s.length.toLocaleString('en-IN')} characters)` : s).replace(/[\u0000-\u0008\u000E-\u001F\u200B-\u200F\u202A-\u202E\uFEFF]/g, '·');
-  const card = (kind, name, text, lines) => `<div class="file f-${kind}"><div class="f-top"><b>${safe(name)}</b></div>${lines ? `<ul class="ticks">${lines.map(l => `<li>${ICONS.ok}${safe(l)}</li>`).join('')}</ul>` : ''}${text ? `<p>${safe(text)}</p>` : ''}</div>`;
+  const card = (kind, name, text, lines) => `<div class="file f-${kind}"><div class="f-top"><b>${safe(name)}</b></div>${lines && lines.length ? `<ul class="ticks">${lines.map(l => `<li>${ICONS.ok}${safe(l)}</li>`).join('')}</ul>` : ''}${text ? `<p>${safe(text)}</p>` : ''}</div>`;
 
   function lookOf(look) {
     if (!look) return '';
     const [type, a, b, c] = look;
     if (type === 'file') return card(a, b, c);
     if (type === 'ticks') return card('ok', a, c, b);
-    if (type === 'row' || type === 'skipped') return example(a, { names: a.split('\n').map(() => b), places: a.split('\n').map((_, i) => `line ${i + 1}`), start: true });
+    if (type === 'sheet') return `<table class="sheet"><tbody>${[a, b].map((r, i) => `<tr>${r.map(v => (i ? `<td>${safe(v)}</td>` : `<td><b>${safe(v)}</b></td>`)).join('')}</tr>`).join('')}</tbody></table>`;
+    if (type === 'meaning') return `<div class="note"><p><b>${safe(a)}.</b> ${safe(b)}</p></div>`;
+    if (type === 'row' || type === 'skipped') return example(a, { year: c, names: a.split('\n').map(() => b), places: a.split('\n').map((_, i) => `line ${i + 1}`), start: true });
     if (type === 'twin') return example('L17110MH1973PLC019786\nU17110MH1973PLC019786', { openRow: 1 });
     if (type === 'fixall') return example('U72200TG2O14PTC093412\nL17110NH1973PLC019786\nU72900KA2008PVT046374', { fixall: true });
     if (type === 'button') return `<span class="btn alt" style="display:inline-block;line-height:42px">${safe(a)}</span>`;
     if (type === 'say') return `<div class="note"><p>${safe(a)}</p></div>`;
     if (type === 'icons') return `<div class="marks">${['ok', 'odd', 'bad'].map(k => `<span>${ICONS[k]}${WORDS[k]}</span>`).join('')}</div>`;
-    if (type === 'search') return '<input class="search" placeholder="Search a name or number" aria-label="Planned search field" disabled>';
+    if (type === 'search') return '<input class="search" placeholder="Search a name, number or state" aria-label="Example of the search field" disabled>';
     return '';
   }
 
@@ -241,7 +246,7 @@
       example(text, { places: places.map(p => `row ${p.row}`), names: named ? places.map(p => rows[p.row - 1][named.index] || '') : null }));
   }));
   for (const [name, items] of around) {
-    html += group(name, items.map(([what, state, does, how, look]) => item(state === 'ok' ? does : state, what, how, '', lookOf(look))));
+    html += group(name, items.map(([what, state, does, how, look]) => item(state === 'ok' || state === 'no' ? does : state, what, how, '', lookOf(look))));
   }
   $('groups').innerHTML = html;
 
@@ -253,7 +258,7 @@
   boxes.forEach((_, k) => openStart(k));
 
   const easy = count.nothing + count.tap;
-  $('lead').textContent = `${n} things that can go wrong. For ${easy} of them the visitor does nothing, or taps once. Every row below is drawn by the real page, so you can open it, fix it and undo it. Choose a kind to see only those.`;
+  $('lead').textContent = `${n} things that can go wrong, each with its solution. The boxes show what is left for the visitor to do. For ${easy} it is nothing, or one tap.${count.new ? ` Only ${count.new} is still open: ${KINDS.new[0].toLowerCase()}.` : ''} Every row below is drawn by the real page, so you can open it, fix it and undo it. Press a box to see only those.`;
   $('kinds').innerHTML = ORDER.filter(k => count[k]).map(k => `<button data-kind="${k}" aria-pressed="false"><strong>${count[k]}</strong><b>${KINDS[k][0]}</b><small>${KINDS[k][1]}</small></button>`).join('');
   let chosen = '';
   function filter() {

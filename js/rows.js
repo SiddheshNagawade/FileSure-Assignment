@@ -24,7 +24,7 @@ var Rows = (function () {
   function html(r, isOpen) {
     const quick = !isOpen && r.fixes.length === 1 && r.fixes[0].sure;
     return `<article class="row ${r.status}${isOpen ? ' open' : ''}${quick ? ' hasfix' : ''}" data-row="${r.i}">
-      <button class="head" aria-expanded="${isOpen}">${ICONS[r.status]}<span class="no mono"><span class="sr">${WORDS[r.status]}: </span>${marked(r)}</span>${sayHtml(r)}<span class="chev"></span></button>
+      <button class="head" aria-expanded="${isOpen}">${ICONS[r.status]}<span class="no mono" translate="no"><span class="sr">${WORDS[r.status]}: </span>${marked(r)}</span>${sayHtml(r)}<span class="chev"></span></button>
       ${quick ? `<button class="btn alt quick" data-fix="0" aria-label="Fix ${safe(r.number)}">Fix it</button>` : ''}
       ${isOpen ? detailsHtml(r) : ''}</article>`;
   }
@@ -67,9 +67,10 @@ var Rows = (function () {
       const marks = r.problems.flatMap(x => x.marks);
       const some = [...p.text].some((_, k) => !marks.includes(p.at + k));
       const text = !p.text ? '?' : [...p.text].map((c, k) => (p.bad && some && marks.includes(p.at + k) ? `<mark>${safe(c)}</mark>` : safe(c))).join('');
-      return `<div class="part k${r.kind === 'llpin' ? [2, 1][j] : j}${p.bad ? ' x' : ''}"><span class="chip mono">${text}</span><div><small>${p.label}</small><b>${safe(p.meaning.replace(/ limited company$/, ' limited'))}</b></div></div>`;
+      return `<div class="part k${r.kind === 'llpin' ? [2, 1][j] : j}${p.bad ? ' x' : ''}"><span class="chip mono" translate="no">${text}</span><div><small>${p.label}</small><b>${safe(p.meaning.replace(/ limited company$/, ' limited'))}</b></div></div>`;
     }).join('')}</div>`;
-    return `<div class="in">${parts}${notesHtml(r)}${howHtml(r)}</div>`;
+    const lookup = r.status === 'bad' || !r.parts.length ? '' : `<button class="link lookup" data-lookup="${safe(r.number)}">Copy number and open the ministry's site</button>`;
+    return `<div class="in">${parts}${notesHtml(r)}${lookup}${howHtml(r)}</div>`;
   }
 
   const note = (kind, lines, buttons = '') =>
@@ -84,11 +85,11 @@ var Rows = (function () {
     // With one problem, the row already says it. With more, list them all here.
     if (r.problems.length > 1) html += note('bad', r.problems.map(p => safe(p.text)));
     r.fixes.forEach((f, k) => {
-      html += note('bad', [`${r.fixes.length > 1 ? 'It could be' : 'Did you mean'} <b class="mono">${safe(f.number)}</b>${r.fixes.length > 1 ? '.' : '?'}`, `${r.problems[0].part === 'length' ? safe(f.change) + ' ' : ''}Check the original document first.`],
+      html += note('bad', [`${r.fixes.length > 1 ? 'It could be' : 'Did you mean'} <b class="mono" translate="no">${safe(f.number)}</b>${r.fixes.length > 1 ? '.' : '?'}`, `${r.problems[0].part === 'length' ? safe(f.change) + ' ' : ''}Check the original document first.`],
         `<button class="btn" data-fix="${k}">Yes, fix it</button><button class="btn alt" data-copy="${safe(f.number)}">Copy</button>`);
     });
     if (r.status === 'bad' && r.raw.length <= 60) {
-      html += `<form class="again"><label>${r.fixes.length ? 'Or type it yourself' : 'Look at the document and correct it here'}<input class="mono" value="${safe(r.raw)}" spellcheck="false" autocomplete="off" autocapitalize="characters"></label><button class="btn alt">Check again</button></form>`;
+      html += `<form class="again"><label>${r.fixes.length ? 'Or type it yourself' : 'Look at the document and correct it here'}<input class="mono" value="${safe(r.raw)}" spellcheck="false" autocomplete="off" autocorrect="off" autocapitalize="characters" translate="no"></label><button class="btn alt">Check again</button></form>`;
     }
     if (r.warnings.length) html += note('odd', ['The format is correct, but something is unusual.', ...r.warnings.map(w => safe(`${w.text} ${w.more}`))]);
     const info = [...r.info];

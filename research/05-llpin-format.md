@@ -34,7 +34,7 @@ Rule 14(2) of the LLP Rules, 2009 says LLPINs are given in "one consecutive seri
 | ADC-9845 | 6 October 2026 |
 | ADE-0199 | 12 November 2026 |
 
-- Letters far beyond this, such as ZZZ-9999, have the right shape but have not been reached. Warn, do not reject.
+- Letters far beyond this, such as ZZZ-9999, have the right shape but have not been reached. Warn, do not reject. The page warns above ADZ. From 2028 the limit moves up by 14 letters a year, a little faster than the pace above.
 - You could roughly guess the year from the letters. **Do not show a guess as fact.**
 
 ## False claims found online
@@ -46,7 +46,7 @@ Rule 14(2) of the LLP Rules, 2009 says LLPINs are given in "one consecutive seri
 | Number | Belongs to | Shape |
 |---|---|---|
 | FCRN | Foreign company with a branch in India | F and five digits, such as F01234 (from one guide, not official) |
-| FLLPIN | Foreign LLP in India | Exact shape not confirmed |
+| FLLPIN | Foreign LLP in India | Exact shape not confirmed. The page checks it like an LLPIN |
 | DIN | A director (a person) | 8 digits |
 | PAN | Any taxpayer | 10 characters: 5 letters, 4 digits, 1 letter |
 | GSTIN | GST registration | 15 characters, starts with 2 digits |

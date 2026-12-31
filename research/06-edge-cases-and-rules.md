@@ -40,9 +40,9 @@ Always show what the person typed next to the cleaned number.
 | Length | Not 21 characters. Say how many there are | |
 | Listing | Not L or U | L with a private type (PTC, OPC, FTC, ULT, GAT), NPL or GAP |
 | Industry | Anything but 5 digits | None. 00000 and 99999 are fine |
-| State | Not one of the 47 codes | A 2026 code (DC, UW, MR, ME, WR) with a year before 2026 |
+| State | Not one of the 47 codes | An unknown code in a year after our list (2027 or later). A 2026 code (DC, UW, MR, ME, WR) with a year before 2026 |
 | Year | Not 4 digits, in the future, or before 1850 | |
-| Type | Not one of the 12 codes | OPC with a year before 2014. Another private type before 1913 |
+| Type | Not one of the 12 codes | An unknown code in a year after our list. OPC with a year before 2014. Another private type before 1913 |
 | Registration | Anything but 6 digits | 000000, 123456, 654321, or one digit six times |
 
 **Report every problem in a number, not just the first.** If the length is wrong, say that first, because the other parts have shifted.
