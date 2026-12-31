@@ -46,7 +46,11 @@ var Motion = (function () {
       play(el.querySelector('.head > svg'), [{ opacity: 0, transform: 'scale(.2)' }, { opacity: 1, transform: 'scale(1.25)', offset: 0.7 }, { transform: 'none' }], 300, delay + 190);
       if (el.classList.contains('open')) readParts(el, delay + 160);
     });
+    // Rows further down wait for their turn too, then fade in together.
+    [...list].slice(ROWS).forEach(el => appear(el, wait + ROWS * ROW_GAP));
   }
+
+  const appear = (el, delay) => { if (!off()) play(el, [{ opacity: 0 }, { opacity: 1 }], 280, delay); };
 
   function openRow(row) {
     const box = row.querySelector('.in');
@@ -64,10 +68,10 @@ var Motion = (function () {
 
   // Counts numbers up from an old value to a new one.
   let counting = 0;
-  function countUp(items, show, duration) {
+  function countUp(items, show, duration, wait = 0) {
     const run = ++counting; // A newer count replaces an older one.
     if (off()) return;
-    const from = performance.now();
+    const from = performance.now() + wait;
     items.forEach(it => { it.el.textContent = show(it.from); });
     (function step(now) {
       if (run !== counting) return;
@@ -75,7 +79,7 @@ var Motion = (function () {
       const eased = 1 - (1 - t) ** 3;
       items.forEach(it => { it.el.textContent = show(Math.round(it.from + (it.to - it.from) * eased)); });
       if (t < 1) requestAnimationFrame(step);
-    })(from);
+    })(performance.now());
   }
 
   // The card for an uploaded file: it opens, then each finished step gets its tick.
@@ -85,11 +89,9 @@ var Motion = (function () {
     card.querySelectorAll('.ticks li').forEach((li, i) => play(li, [{ opacity: 0, transform: 'translateX(-6px)' }, { opacity: 1, transform: 'none' }], 240, 120 + i * 140));
   }
 
-  const growBar = bar => { if (!off()) play(bar, [{ clipPath: 'inset(0 100% 0 0)' }, { clipPath: 'inset(0)' }], 900); };
+  // Fills at the same pace as the counts above it.
+  const growBar = (bar, duration, wait) => { if (!off()) bar.animate([{ clipPath: 'inset(0 100% 0 0)' }, { clipPath: 'inset(0)' }], { duration, delay: wait, easing: 'cubic-bezier(.33,1,.68,1)', fill: 'backwards' }); };
   const pop = el => { if (!off()) play(el, [{ transform: 'scale(.2)', opacity: 0 }, { transform: 'scale(1.3)', opacity: 1, offset: 0.6 }, { transform: 'none' }], 380); };
 
-  // How long the whole list takes to arrive, so the counts finish with it.
-  const listTime = n => Math.max(450, Math.min(n, ROWS) * ROW_GAP + 250);
-
-  return { fileCard, rows, openRow, closeRow, countUp, growBar, pop, listTime };
+  return { fileCard, rows, openRow, closeRow, countUp, growBar, pop, appear };
 })();

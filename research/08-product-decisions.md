@@ -101,3 +101,7 @@ The user asked for each step to be kept separately, so progress is visible and c
 | Progress text only for files over about 200 KB | Smaller ones are ready at once |
 
 Tested with 20 sample files. A 10,000-row Excel file took about 0.6 seconds on the user's Mac.
+
+## Order of the animation (31 December 2026)
+
+The user pointed out that counts still climbing while the finished rows were already visible looked fake. Now the counts and the bar finish first, and only then does the list unfold. This takes about 1.3 seconds for a short list.

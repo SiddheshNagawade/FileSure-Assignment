@@ -70,14 +70,23 @@
 
   const rowEls = () => [...$('list').children];
 
+  const COUNT_TIME = 750; // How long the counts take to climb.
+
+  // A whole new list arrives in order: first the counts and the bar, then the rows.
   function arrive(rows, wait = 0) {
     if (!rows.length) return;
-    Motion.rows(rows, wait);
-    if (rows.length === rowEls().length) {
-      counts.forEach(c => { c.from = 0; });
-      Motion.growBar($('bar'));
+    if (rows.length < rowEls().length) { // Only a few new rows, while typing.
+      Motion.rows(rows);
+      Motion.countUp(counts, number, 400);
+      return;
     }
-    Motion.countUp(counts, number, wait + Motion.listTime(rows.length));
+    counts.forEach(c => { c.from = 0; });
+    Motion.countUp(counts, number, COUNT_TIME, wait);
+    Motion.growBar($('bar'), COUNT_TIME, wait);
+    // The rows start just as the counts settle, so the two parts feel like one movement.
+    const next = results.length > 1 ? wait + COUNT_TIME - 140 : wait;
+    document.querySelectorAll('.after').forEach(el => Motion.appear(el, next));
+    Motion.rows(rows, next);
   }
 
   function placeOf(r) {
