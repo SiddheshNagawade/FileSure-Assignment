@@ -7,7 +7,7 @@ No sign-in. The list never leaves your browser.
 
 ![The page on a laptop and on a phone](design/page.png)
 
-A take-home project for FileSure, built with Claude Code. The full chat is in [`ai-chats/`](ai-chats/).
+A take-home project for FileSure, built with Claude Code. The chat in which the page was built is in [`ai-chats/`](ai-chats/claude-code-chat-1.md).
 
 ## What it does
 - **Three results:** Valid, Unusual (right format, but worth a look) and Not valid, always with the reason.

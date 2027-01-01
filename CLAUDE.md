@@ -37,5 +37,5 @@ Take-home project for FileSure. Build a web page where someone pastes CINs and L
 - Keep every project file in this folder, in the right subfolder. No loose or duplicate files, except the saved copies in `versions/`, which must not be edited. Update this map when a file is added.
 - Code lists live in `research/data/*.json`. If a list changes, run `node tools/make-lists.js` to rebuild `js/lists.js` (never edit that file by hand), and change the matching document too.
 - Explain things to the user in plain, simple words.
-- FileSure wants the real exported AI chats in `ai-chats/`. Run `node tools/export-chat.js` as the last step before each upload. Never write or tidy up a chat log by hand.
+- FileSure wants the real exported AI chats in `ai-chats/`. Run `node tools/export-chat.js <history file>` as the last step before each upload. Without a file name it exports every chat of this project, so ask the user first. The build chat is `dffb5b8d-….jsonl`. Never write or tidy up a chat log by hand.
 - Do not write a script for the video. FileSure rejects read-out scripts.
