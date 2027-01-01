@@ -28,7 +28,8 @@ Pattern for code: `^[LU]\d{5}[A-Z]{2}\d{4}[A-Z]{3}\d{6}$`. This checks shape onl
 - **There are several versions of NIC.** The same digits mean different things in each. 72 meant computer services in NIC 2004 but means scientific research in NIC 2008. The CIN does not say which version was used.
 - NIC 2008 has 88 two-digit groups. These two-digit starts are **not** in it: 00, 04, 34, 40, 44, 48, 54, 57, 67, 76, 83, 89. Older CINs still use some of them, so never reject on this.
 - 99999 appears as a catch-all on real companies. Bombay Burmah is `L99999MH1863PLC000002`.
-- **Rule: accept any five digits.** Show the code, and do not state the sector as fact.
+- 00000 was not found on any of about 12,700 real company numbers we collected, or in two web searches (1 January 2027). No official rule against it was found either, so the page calls it unusual.
+- **Rule: never reject five digits.** Show the code, and do not state the sector as fact.
 
 ## Part 3: State code
 - The state of the registered office **when this CIN was issued**. Full list in document 3.

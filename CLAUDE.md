@@ -2,7 +2,7 @@
 
 Take-home project for FileSure. Build a web page where someone pastes CINs and LLPINs, one per line, and sees what each one means. Due **Friday 1 January 2027, 11:59 pm India time**.
 
-**Stage (31 Dec 2026):** all four stages are built and tested: paste, uploads, exports, extras. Version 8 splits the large page file and adds the README, chat export and checklist. Online at https://filesure-assignment-alpha.vercel.app/ (Vercel). Next: the user tries the page on a phone, exports the AI chats and records the video. Code goes to github.com/SiddheshNagawade/FileSure-Assignment.
+**Stage (31 Dec 2026):** all four stages are built and tested: paste, uploads, exports, extras. Version 9 shows the list sooner and marks the industry code 00000 as unusual. Online at https://filesure-assignment-alpha.vercel.app/ (Vercel). Next: the user tries the page on a phone, exports the AI chats and records the video. Code goes to github.com/SiddheshNagawade/FileSure-Assignment.
 
 ## Read only what the task needs
 | Need | File |

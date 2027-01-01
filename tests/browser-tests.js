@@ -233,6 +233,12 @@ const groups = {
     const s = await openPage({ url: await p.run(`return q('footer a').href`), width: 390, height: 844 });
     is('solutions page opens, fits a phone and leads back', await s.run(`return [all('.item').length>400,document.documentElement.scrollWidth<=innerWidth,q('.back').href===location.origin+'/index.html']`), [true, true, true]);
     await s.close();
+    // A new list may not leave a blank space below the counts for long.
+    const quick = await openPage({ width: 390, height: 844 });
+    const [first, last] = await quick.run(`q('#example').click();await new Promise(requestAnimationFrame);const t=all('.row').map(r=>r.getAnimations()[0].effect.getTiming());return [t[0].delay,Math.max(...t.map(x=>x.delay+x.duration))]`);
+    is('the list starts within a quarter of a second', first, x => x <= 250);
+    is('a short list is complete within 0.8 seconds', last, x => x <= 800);
+    await quick.close();
     // Everything by keyboard: type, reach a row, open it, fix it, undo it.
     await p.run(`q('#input').focus()`);
     await p.cdp('Input.insertText', { text: `${WRONG}\n${A}\nL17110NH1973PLC019786` });

@@ -352,6 +352,13 @@
    "realNumber": true
   },
   {
+   "input": "U00000KA2008PTC046374",
+   "expect": "warning",
+   "problem": "industry",
+   "why": "Industry code is all zeros. No real company was found with it",
+   "realNumber": false
+  },
+  {
    "input": "L99999MH1863PLC000002",
    "expect": "valid",
    "problem": "",

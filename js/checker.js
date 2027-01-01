@@ -273,7 +273,7 @@ var Checker = (function (lists) {
   // Checks what each well-formed part of a CIN says.
   const MEANING = {
     listing: c => ({ L: 'Listed', U: 'Unlisted' }[c]) || { bad: `The first letter is ${c}. It must be L (listed) or U (unlisted).` },
-    industry: () => 'Business activity',
+    industry: c => (c === '00000' ? 'All zeros' : 'Business activity'),
     state: (c, thisYear, year) => {
       if (states[c]) return states[c].name;
       if (maybeNew(c, thisYear, year, stateMistakes, states)) return 'New state code?';
@@ -332,6 +332,7 @@ var Checker = (function (lists) {
     }
     if (type === 'OPC' && +year < 2014) warn('type', `It says ${year}, but this type began in 2014.`, 'That is possible only if the company changed its type later.');
     if (types[type] && types[type].form === 'private' && type !== 'OPC' && +year < 1913) warn('type', `It says ${year}, but private companies began in 1913.`, 'That is possible only if the company changed its type later.');
+    if (known.industry === '00000') warn('industry', 'The industry code is all zeros.', 'We found no real company with this code. Check the document.');
     if (registration === '000000') warn('registration', 'The registration number is all zeros.');
     else if (MADE_UP.test(registration)) warn('registration', `${registration} looks like a made-up number.`, 'It can still be real. Check the document.');
     if (state && !states[state]) warn('state', `${state} is not on our list of state codes.`, `Our list is from ${listYear}, and this company is from ${year}, so the code may be new.`);

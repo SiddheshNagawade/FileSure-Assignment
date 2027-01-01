@@ -115,7 +115,7 @@ A real phone, held in the hand. This needs the page online first.
 |---|---|---|---|---|
 | 67 | A letter inside | `L17A10MH1973PLC019786` | Not valid. Character 4 is the letter A. It should be a digit. | ✅ Handled |
 | 68 | The letter O for zero | `L1711OMH1973PLC019786` | Not valid. Character 6 is the letter O. Did you mean zero? Offers a correction. | ✅ Handled |
-| 69 | All zeros | `U00000KA2008PTC046374` | Valid. | ✅ Handled |
+| 69 | All zeros | `U00000KA2008PTC046374` | Unusual. The industry code is all zeros. | ✅ Handled |
 | 70 | 99999, a real catch-all code | `L99999MH1863PLC000002` | Valid. | ✅ Handled |
 | 71 | A code that is not in the 2008 list. Older companies have these | `U67120KA2008PTC046374` | Valid. | ✅ Handled |
 | 72 | A code that does not match the business. Reliance has a textile code | `L17110MH1973PLC019786` | Valid. | ✅ Handled |

@@ -39,7 +39,7 @@ Always show what the person typed next to the cleaned number.
 |---|---|---|
 | Length | Not 21 characters. Say how many there are | |
 | Listing | Not L or U | L with a private type (PTC, OPC, FTC, ULT, GAT), NPL or GAP |
-| Industry | Anything but 5 digits | None. 00000 and 99999 are fine |
+| Industry | Anything but 5 digits | 00000. 99999 is fine, real companies have it |
 | State | Not one of the 47 codes | An unknown code in a year after our list (2027 or later). A 2026 code (DC, UW, MR, ME, WR) with a year before 2026 |
 | Year | Not 4 digits, in the future, or before 1850 | |
 | Type | Not one of the 12 codes | An unknown code in a year after our list. OPC with a year before 2014. Another private type before 1913 |

@@ -3,8 +3,8 @@
 var Motion = (function () {
   const EASE = 'cubic-bezier(.2,.8,.2,1)';
   const ROWS = 12;      // Rows that unfold one by one. The rest are below the screen.
-  const ROW_GAP = 90;   // Time between two rows, in thousandths of a second.
-  const ROW_TIME = 380;
+  const ROW_GAP = 40;   // Time between two rows, in thousandths of a second.
+  const ROW_TIME = 260;
 
   // Some people switch movement off on their device. Hidden tabs do not need it either.
   const off = () => document.hidden || !Element.prototype.animate || matchMedia('(prefers-reduced-motion:reduce)').matches;
@@ -24,11 +24,11 @@ var Motion = (function () {
   // The coloured parts of a number appear from left to right, as if being read.
   function readParts(row, delay) {
     row.querySelectorAll('.part').forEach((part, i) => {
-      const at = delay + i * 65;
-      play(part.querySelector('.chip'), [{ opacity: 0, transform: 'translateY(-8px)' }, { opacity: 1, transform: 'none' }], 260, at);
-      play(part.querySelector('.chip + div'), [{ opacity: 0 }, { opacity: 1 }], 260, at + 110);
+      const at = delay + i * 35;
+      play(part.querySelector('.chip'), [{ opacity: 0, transform: 'translateY(-8px)' }, { opacity: 1, transform: 'none' }], 200, at);
+      play(part.querySelector('.chip + div'), [{ opacity: 0 }, { opacity: 1 }], 200, at + 60);
     });
-    row.querySelectorAll('.note, .how').forEach(el => play(el, [{ opacity: 0 }, { opacity: 1 }], 300, delay + 420));
+    row.querySelectorAll('.note, .how').forEach(el => play(el, [{ opacity: 0 }, { opacity: 1 }], 200, delay + 240));
   }
 
   // Rows unfold one after another. The icon lands last, like a stamp.
@@ -41,10 +41,10 @@ var Motion = (function () {
     some.forEach((el, i) => {
       const delay = wait + i * ROW_GAP;
       // An open row grows at a steady speed, together with the parts inside it.
-      if (el.classList.contains('open')) unfold(el, 620, delay, 'ease-in-out');
+      if (el.classList.contains('open')) unfold(el, 380, delay, 'ease-in-out');
       else unfold(el, ROW_TIME, delay);
-      play(el.querySelector('.head > svg'), [{ opacity: 0, transform: 'scale(.2)' }, { opacity: 1, transform: 'scale(1.25)', offset: 0.7 }, { transform: 'none' }], 300, delay + 190);
-      if (el.classList.contains('open')) readParts(el, delay + 160);
+      play(el.querySelector('.head > svg'), [{ opacity: 0, transform: 'scale(.2)' }, { opacity: 1, transform: 'scale(1.25)', offset: 0.7 }, { transform: 'none' }], 240, delay + 80);
+      if (el.classList.contains('open')) readParts(el, delay + 90);
     });
     // Rows further down wait for their turn too, then fade in together.
     [...list].slice(ROWS).forEach(el => appear(el, wait + ROWS * ROW_GAP));

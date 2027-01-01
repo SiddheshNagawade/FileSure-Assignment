@@ -88,6 +88,6 @@ All decisions: [`research/08-product-decisions.md`](research/08-product-decision
 Open `index.html` in a browser. That is all. For the tests you need Node 22, and Chrome for the second one.
 
 ```bash
-node tests/run-tests.js       # 628 checks of the rules
-node tests/browser-tests.js   # 98 checks in a real browser: files, downloads, keyboard, small screens
+node tests/run-tests.js       # 631 checks of the rules
+node tests/browser-tests.js   # 101 checks in a real browser: files, downloads, keyboard, small screens
 ```

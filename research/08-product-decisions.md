@@ -189,3 +189,10 @@ The user put the page online with Vercel, and asked how a visitor with only that
 |---|---|
 | A link at the bottom of the main page, and a link back | The page already existed online, but nothing led to it |
 | It stays a separate page | It is long. Most visitors only want to check a list |
+
+## Version 9: two problems the user found (1 January 2027)
+
+| Problem | What was wrong | Now |
+|---|---|---|
+| The list was blank for a moment on a phone | The list waited 0.65 seconds for the counts to finish | Same order, counts first. The list starts after 0.2 seconds and a short list is complete in about 0.7 |
+| 00000 was accepted as an industry code | The AI had written "00000 is fine" without any proof | Unusual, not "Not valid", because no official rule forbids it. 99999 stays valid, because real companies have it |

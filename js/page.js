@@ -70,7 +70,7 @@
     if (filter !== 'all' && !results.some(r => inFilter(r))) filter = 'all';
     draw();
     memory.remember();
-    if (show === 'all' || show === 'file') arrive(rowEls(), show === 'file' ? 350 : 0);
+    if (show === 'all' || show === 'file') arrive(rowEls(), show === 'file' ? 120 : 0);
     else if (show === 'new') arrive(rowEls().filter(el => +el.dataset.row >= before));
   }
 
@@ -84,7 +84,7 @@
 
   const rowEls = () => [...$('list').children];
 
-  const COUNT_TIME = 750; // How long the counts take to climb.
+  const COUNT_TIME = 300; // How long the counts take to climb. Longer leaves a blank space below them.
 
   // A whole new list arrives in order: first the counts and the bar, then the rows.
   function arrive(rows, wait = 0) {
@@ -98,7 +98,7 @@
     Motion.countUp(counts, number, COUNT_TIME, wait);
     Motion.growBar($('bar'), COUNT_TIME, wait);
     // The rows start just as the counts settle, so the two parts feel like one movement.
-    const next = results.length > 1 ? wait + COUNT_TIME - 140 : wait;
+    const next = results.length > 1 ? wait + COUNT_TIME - 100 : wait;
     document.querySelectorAll('.after').forEach(el => Motion.appear(el, next));
     Motion.rows(rows, next);
   }
